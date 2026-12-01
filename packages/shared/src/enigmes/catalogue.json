@@ -694,5 +694,29 @@
     "source": "generee",
     "creeePar": "agent-enigmes",
     "valideePar": "porteur"
+  },
+  {
+    "id": "coccinelle",
+    "question": "Je suis une petite bête rouge avec des points noirs, et je m'envole depuis ta main. Qui suis-je\u00a0?",
+    "reponse": "La coccinelle",
+    "explication": "La coccinelle est un petit insecte rouge à points noirs, qui s'envole quand elle ouvre ses ailes.",
+    "ageMin": 3,
+    "ageMax": 5,
+    "statut": "validee",
+    "source": "generee",
+    "creeePar": "agent-enigmes",
+    "valideePar": "porteur"
+  },
+  {
+    "id": "tonnerre",
+    "question": "Je gronde, et on m'entend toujours après avoir vu l'éclair. Qui suis-je\u00a0?",
+    "reponse": "Le tonnerre",
+    "explication": "Le bruit du tonnerre voyage moins vite que la lumière de l'éclair, donc il arrive après.",
+    "ageMin": 9,
+    "ageMax": 12,
+    "statut": "validee",
+    "source": "generee",
+    "creeePar": "agent-enigmes",
+    "valideePar": "porteur"
   }
 ]
