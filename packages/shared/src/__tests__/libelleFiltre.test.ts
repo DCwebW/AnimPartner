@@ -6,6 +6,8 @@ describe('libellé du bouton de la feuille de filtres', () => {
   it('met au singulier pour 1', () => expect(libelleVoirEnigmes(1, 7)).toBe('Voir 1 énigme'));
   it('dit « les N » en tous âges', () =>
     expect(libelleVoirEnigmes(20, null)).toBe('Voir les 20 énigmes'));
+  it('met « l’énigme » au singulier en tous âges', () =>
+    expect(libelleVoirEnigmes(1, null)).toBe('Voir l’énigme'));
   it('annonce l’absence d’énigme pour 0', () => {
     expect(libelleVoirEnigmes(0, 3)).toBe('Aucune énigme à cet âge');
     expect(libelleVoirEnigmes(0, null)).toBe('Aucune énigme à cet âge');

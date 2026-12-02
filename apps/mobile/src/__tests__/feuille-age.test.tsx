@@ -192,4 +192,20 @@ describe('feuille de filtres', () => {
     expect(screen.queryByTestId('grille-age')).not.toBeOnTheScreen();
     expect(onChangerAge).not.toHaveBeenCalled();
   });
+
+  it('se ferme avec le retour Android sans rien appliquer', async () => {
+    const onChangerAge = await rendre(7);
+    await ouvrir();
+    await fireEvent.press(screen.getByRole('radio', { name: '4\u00a0ans' }));
+    await act(async () => {
+      screen.getByTestId('modale-age').props.onRequestClose();
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(screen.queryByTestId('grille-age')).not.toBeOnTheScreen();
+    expect(onChangerAge).not.toHaveBeenCalled();
+    await ouvrir();
+    expect(screen.getByRole('radio', { name: '7\u00a0ans', checked: true })).toBeOnTheScreen();
+  });
 });
