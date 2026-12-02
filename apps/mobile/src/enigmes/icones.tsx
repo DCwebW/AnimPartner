@@ -51,3 +51,43 @@ export function IconeDe({ taille, couleur }: Props) {
     </Svg>
   );
 }
+
+/** Un entonnoir : filtrer les énigmes. */
+export function IconeEntonnoir({ taille, couleur }: Props) {
+  return (
+    <Svg
+      width={taille}
+      height={taille}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={couleur}
+      strokeWidth={1.9}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Path d="M3.8 5.1Q12 4.7 20.2 5.2L14 12.4V18.3L10 20.2V12.4Z" />
+    </Svg>
+  );
+}
+
+/** Une coche : valider. */
+export function IconeCoche({ taille, couleur }: Props) {
+  return (
+    <Svg
+      width={taille}
+      height={taille}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={couleur}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Path d="M5 12.5l4.2 4.2L19 7" />
+    </Svg>
+  );
+}

@@ -10,31 +10,41 @@ import {
   enigmesPourAge,
   formaterDateDuJour,
   salutationAvecPrenom,
+  type AgeGroupe,
   type Aleatoire,
   type Enigme,
   type Palette,
 } from '@animpartner/shared';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import {
   AccessibilityInfo,
   Pressable,
   StyleSheet,
   Text,
   View,
+  findNodeHandle,
   useWindowDimensions,
   type LayoutChangeEvent,
-  type PressableProps,
 } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg';
 
-import { useIdSvg } from '@/svg/useIdSvg';
 import { POLICES } from '@/theme/polices';
 
+import { BoutonPrincipal, BoutonSecondaire } from './Boutons';
 import { CarteEnigme, libelleEtiquette, type Cote, type Sens } from './CarteEnigme';
 import { HAUTEUR_ETIQUETTE, LARGEUR_ETIQUETTE, type Face } from './Etiquette';
-import { IconeDe, IconeRetourner } from './icones';
+import { IconeDe, IconeEntonnoir, IconeRetourner } from './icones';
+import { FeuilleAge } from './FeuilleAge';
+import { Papier } from './Papier';
+import { libelleEntonnoir } from './pastillesAge';
 
 /** Part de la hauteur occupée par la feuille relevée, sous le bandeau. */
 const PART_FEUILLE = 0.85;
@@ -67,6 +77,8 @@ type Props = {
   prenom?: string | null;
   /** Âge du plus jeune du groupe ; `null` ou absent : toutes les énigmes. */
   age?: number | null;
+  /** Applique un nouvel âge (ou `null`) ; absent, le bouton de filtre n'est pas proposé. */
+  onChangerAge?: (age: AgeGroupe) => void;
 };
 
 /** Les énigmes de l'âge ; si aucune ne convient, toutes (le tirage refuse une liste vide). */
@@ -83,6 +95,7 @@ export function EcranEnigme({
   maintenant,
   prenom,
   age = null,
+  onChangerAge,
 }: Props) {
   const insets = useSafeAreaInsets();
   // Le tirage et la première énigme naissent ensemble : si React appelle l'initialiseur
@@ -154,6 +167,8 @@ export function EcranEnigme({
   const { width: largeurFenetre } = useWindowDimensions();
   // Recalculée à chaque rendu : EcranDuMoment la rafraîchit au retour au premier plan.
   const date = formaterDateDuJour(maintenant ?? new Date());
+  const [filtreOuvert, setFiltreOuvert] = useState(false);
+  const entonnoir = useRef<ComponentRef<typeof View>>(null);
   const [zone, setZone] = useState({ largeur: 0, hauteur: 0 });
 
   const retourner = (vers: Face) => {
@@ -246,10 +261,22 @@ export function EcranEnigme({
 
           <View style={[styles.contenu, { paddingBottom: 26 + insets.bottom }]}>
             <View style={styles.entete}>
-              <Text accessibilityRole="header" style={[styles.salut, { color: p.encre }]}>
-                {salutationAvecPrenom(p.salut, prenom)}
-              </Text>
-              <Text style={[styles.date, { color: p.encre2 }]}>{date}</Text>
+              <View style={styles.salutation}>
+                <Text accessibilityRole="header" style={[styles.salut, { color: p.encre }]}>
+                  {salutationAvecPrenom(p.salut, prenom)}
+                </Text>
+                <Text style={[styles.date, { color: p.encre2 }]}>{date}</Text>
+              </View>
+              {onChangerAge ? (
+                <View style={styles.colonneDroite}>
+                  <BoutonEntonnoir
+                    palette={p}
+                    age={age}
+                    refBouton={entonnoir}
+                    onPress={() => setFiltreOuvert(true)}
+                  />
+                </View>
+              ) : null}
             </View>
 
             <View style={styles.zoneEtiquette} onLayout={surMesure}>
@@ -314,81 +341,75 @@ export function EcranEnigme({
           </View>
         </View>
       </View>
+
+      {onChangerAge ? (
+        <FeuilleAge
+          palette={p}
+          enigmes={enigmes}
+          age={age}
+          ouvert={filtreOuvert}
+          onValider={(nouvelAge) => {
+            onChangerAge(nouvelAge);
+            setFiltreOuvert(false);
+          }}
+          onFermer={() => setFiltreOuvert(false)}
+          onFermee={() => {
+            // Le focus du lecteur d'écran revient sur l'entonnoir.
+            const noeud = entonnoir.current ? findNodeHandle(entonnoir.current) : null;
+            if (noeud) AccessibilityInfo.setAccessibilityFocus(noeud);
+          }}
+        />
+      ) : null}
     </View>
   );
 }
 
-/** Hachures du papier de la feuille, comme dans les maquettes. */
-function Papier({ palette: p }: { palette: Palette }) {
-  const ids = useIdSvg('papier');
-  return (
-    <Svg
-      width="100%"
-      height="100%"
-      fill="none"
-      style={StyleSheet.absoluteFill}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      <Defs>
-        <Pattern id={`${ids}-h`} width={11} height={4.4} patternUnits="userSpaceOnUse">
-          <Path d="M-1 2.2h13" stroke={p.hach1} strokeWidth={1.4} strokeLinecap="round" />
-        </Pattern>
-        <Pattern
-          id={`${ids}-d`}
-          width={11}
-          height={4.6}
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(36)"
-        >
-          <Path d="M-1 2.3h13" stroke={p.hach2} strokeWidth={1.3} strokeLinecap="round" />
-        </Pattern>
-      </Defs>
-      <Rect width="100%" height="100%" fill={`url(#${ids}-h)`} opacity={p.op1} />
-      <Rect width="100%" height="100%" fill={`url(#${ids}-d)`} opacity={p.op2} />
-    </Svg>
-  );
-}
-
-type PropsBouton = {
+/** Bouton rond de l'entonnoir, du style de l'engrenage ; un badge porte l'âge réglé. */
+function BoutonEntonnoir({
+  palette: p,
+  age,
+  refBouton,
+  onPress,
+}: {
   palette: Palette;
-  libelle: string;
-  icone: ReactNode;
-  onPress: PressableProps['onPress'];
-};
-
-function BoutonPrincipal({ palette: p, libelle, icone, onPress }: PropsBouton) {
+  age: AgeGroupe;
+  refBouton: RefObject<ComponentRef<typeof View> | null>;
+  onPress: () => void;
+}) {
   return (
     <Pressable
+      ref={refBouton}
       accessibilityRole="button"
-      accessibilityLabel={libelle}
+      accessibilityLabel={libelleEntonnoir(age)}
+      hitSlop={1}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.principal,
+        styles.entonnoir,
         {
-          backgroundColor: p.bouton,
-          borderColor: p.bord_bouton,
+          backgroundColor: p.engrenage_fond,
+          borderColor: p.engrenage_bord,
           boxShadow: `1px 1.5px 0px ${p.ombre_bouton}`,
-          opacity: pressed ? 0.85 : 1,
+          opacity: pressed ? 0.7 : 1,
         },
       ]}
     >
-      {icone}
-      <Text style={[styles.textePrincipal, { color: p.bouton_texte }]}>{libelle}</Text>
-    </Pressable>
-  );
-}
-
-function BoutonSecondaire({ palette: p, libelle, icone, onPress }: PropsBouton) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={libelle}
-      onPress={onPress}
-      style={({ pressed }) => [styles.secondaire, { opacity: pressed ? 0.6 : 1 }]}
-    >
-      {icone}
-      <Text style={[styles.texteSecondaire, { color: p.lien }]}>{libelle}</Text>
+      <IconeEntonnoir taille={22} couleur={p.encre} />
+      {age !== null ? (
+        <View
+          testID="badge-age"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={[
+            styles.badge,
+            {
+              backgroundColor: p.bouton,
+              borderColor: p.engrenage_fond,
+            },
+          ]}
+        >
+          <Text style={[styles.texteBadge, { color: p.bouton_texte }]}>{age}</Text>
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -413,7 +434,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     gap: 12,
   },
-  entete: { gap: 4 },
+  entete: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  salutation: { flex: 1, gap: 4, minWidth: 0, paddingTop: 4 },
+  colonneDroite: { gap: 10 },
+  entonnoir: {
+    width: 46,
+    height: 46,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.4,
+    borderRadius: 999,
+  },
+  badge: {
+    position: 'absolute',
+    top: -3,
+    right: -3,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderRadius: 999,
+  },
+  texteBadge: { fontFamily: POLICES.nunito800, fontSize: 11 },
   salut: { fontFamily: POLICES.fraunces700, fontSize: 25 },
   date: { fontFamily: POLICES.nunito400, fontSize: 13 },
   zoneEtiquette: {
@@ -424,22 +473,4 @@ const styles = StyleSheet.create({
   },
   pile: { width: LARGEUR_ETIQUETTE, height: HAUTEUR_ETIQUETTE },
   actions: { gap: 4 },
-  principal: {
-    minHeight: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    borderWidth: 1.4,
-    borderRadius: 999,
-  },
-  textePrincipal: { fontFamily: POLICES.nunito800, fontSize: 16 },
-  secondaire: {
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  texteSecondaire: { fontFamily: POLICES.nunito700, fontSize: 15 },
 });

@@ -18,3 +18,13 @@ export function enigmesPourAge(enigmes: readonly Enigme[], age: number | null): 
   if (age === null) return [...enigmes];
   return enigmes.filter((e) => e.ageMin <= age && age <= e.ageMax);
 }
+
+/**
+ * Libellé du bouton de la feuille de filtres : le nombre d'énigmes que donnerait le
+ * brouillon. `n` vaut déjà le résultat de `enigmesPourAge` ; `age` est le brouillon.
+ */
+export function libelleVoirEnigmes(n: number, age: number | null): string {
+  if (n <= 0) return 'Aucune énigme à cet âge';
+  if (age === null) return n === 1 ? 'Voir l’énigme' : `Voir les ${n} énigmes`;
+  return n === 1 ? 'Voir 1 énigme' : `Voir ${n} énigmes`;
+}

@@ -23,7 +23,7 @@ export function EcranDuMoment({ force, maintenant = horloge }: Props) {
   const { width } = useWindowDimensions();
   const { mode, charge } = useModeTheme();
   const { prenom, charge: prenomCharge } = usePrenom();
-  const { age, charge: ageCharge } = useAgeGroupe();
+  const { age, charge: ageCharge, changer: changerAge } = useAgeGroupe();
   const [date, setDate] = useState(maintenant);
 
   useEffect(() => {
@@ -46,6 +46,7 @@ export function EcranDuMoment({ force, maintenant = horloge }: Props) {
       maintenant={date}
       prenom={prenom}
       age={age}
+      onChangerAge={changerAge}
     />
   );
 }
