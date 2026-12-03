@@ -1,5 +1,6 @@
 import { getAnimatedStyle } from 'react-native-reanimated';
 import { act, render, screen } from '@testing-library/react-native';
+import { AppState, type AppStateStatus } from 'react-native';
 
 import { BandeauHiver } from '@/bandeaux/BandeauHiver';
 import { easeInOut } from '@/bandeaux/automne';
@@ -59,6 +60,25 @@ describe('animations du bandeau d’hiver', () => {
     await render(<BandeauHiver largeur={390} />);
     await avancer(14000 + 1400);
     expect(decalageY('hiver-chute-0')).toBeCloseTo(20, 0);
+  }, 60000);
+
+  it('se fige en arrière-plan et reprend au retour', async () => {
+    let ecouteur: ((etat: AppStateStatus) => void) | undefined;
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, fn) => {
+      ecouteur = fn;
+      return { remove: jest.fn() };
+    });
+    await render(<BandeauHiver largeur={390} />);
+    await avancer(1000);
+    await act(async () => ecouteur?.('background'));
+    await avancer(100);
+    const fige = decalageY('hiver-chute-0');
+    await avancer(3000);
+    expect(decalageY('hiver-chute-0')).toBeCloseTo(fige, 5);
+    await act(async () => ecouteur?.('active'));
+    await avancer(2000);
+    expect(decalageY('hiver-chute-0')).toBeGreaterThan(fige + 10);
+    jest.restoreAllMocks();
   }, 60000);
 
   it('animations réduites : rien ne bouge', async () => {
