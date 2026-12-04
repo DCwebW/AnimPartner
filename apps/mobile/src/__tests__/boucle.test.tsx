@@ -32,4 +32,11 @@ describe('useBoucle', () => {
     const { result } = await renderHook(() => useBoucle(10, -3, false));
     expect(result.current.value).toBeCloseTo(0.3);
   });
+
+  it('hors actif (animations réduites, arrière-plan), la phase ne bouge pas', async () => {
+    const { delai, duree } = RAFALES[0]!;
+    const { result } = await renderHook(() => useBoucle(duree, delai, false));
+    await avancer(10000);
+    expect(result.current.value).toBe(0);
+  });
 });

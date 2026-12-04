@@ -58,7 +58,10 @@ describe('animations du bandeau de beau temps', () => {
     expect(inclinaison('vent-herbe')).toBe(0);
     await avancer(6000 * 0.48);
     expect(inclinaison('vent-herbe')).toBeCloseTo(-9, 0);
-    expect(trouver('vent-herbe').props.style).toBeDefined();
+    const origine = (getAnimatedStyle as unknown as (e: unknown) => { transformOrigin?: unknown })(
+      trouver('vent-herbe'),
+    ).transformOrigin;
+    expect(origine).toEqual([195, 105, 0]); // × k, avec k = 1 à 390 px
   }, 60000);
 
   it('se fige en arrière-plan et reprend au retour', async () => {
