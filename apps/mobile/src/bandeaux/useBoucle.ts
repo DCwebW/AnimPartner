@@ -5,6 +5,7 @@ import {
   Easing,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withRepeat,
   withSequence,
   withTiming,
@@ -27,7 +28,7 @@ export function useAnimationsActives(): boolean {
 
 /**
  * Phase (0 à 1) d'une boucle linéaire, sur le thread de l'interface. Le délai CSS négatif
- * devient la phase de départ. Les courbes (ease-in-out) et l'aller-retour des boucles
+ * devient la phase de départ ; un délai positif retarde le premier passage. Les courbes (ease-in-out) et l'aller-retour des boucles
  * alternées se calculent à partir de cette phase, dans le style animé.
  * Hors `actif` : la phase se fige (pause en arrière-plan, reprise au même point).
  */
@@ -37,13 +38,15 @@ export function useBoucle(periode: number, delai: number, actif: boolean) {
   useEffect(() => {
     if (!actif) return;
     const depart = phase.value;
-    phase.value = withSequence(
+    const cycle = withSequence(
       withTiming(1, { duration: (1 - depart) * periode * 1000, easing: Easing.linear }),
       withTiming(0, { duration: 0 }),
       withRepeat(withTiming(1, { duration: periode * 1000, easing: Easing.linear }), -1, false),
     );
+    // Un délai positif retarde le premier passage ; à la reprise (phase > 0), il est déjà écoulé.
+    phase.value = delai > 0 && depart === 0 ? withDelay(delai * 1000, cycle) : cycle;
     return () => cancelAnimation(phase);
-  }, [actif, periode, phase]);
+  }, [actif, periode, delai, phase]);
 
   return phase;
 }
