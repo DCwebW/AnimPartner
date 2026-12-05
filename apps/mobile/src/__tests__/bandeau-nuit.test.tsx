@@ -110,4 +110,27 @@ describe('animations du bandeau de nuit', () => {
     expect(opacite('nuit-filante-0')).toBe(0);
     expect(opacite('nuit-filante-1')).toBe(0);
   }, 60000);
+
+  it('les rotations et échelles partent des bons points d’origine', async () => {
+    await render(<BandeauNuit largeur={390} />);
+    const origine = (id: string) =>
+      screen.getByTestId(id, { includeHiddenElements: true }).props.style;
+    const o = (id: string) => {
+      const st = [origine(id)].flat(3).find((x) => x?.transformOrigin);
+      return st?.transformOrigin;
+    };
+    expect(o('nuit-patte-0')).toEqual([4, 2, 0]);
+    expect(o('nuit-aile-trio-0')).toEqual([9, 5, 0]);
+    expect(o('nuit-etoile-0')).toEqual([4, 4, 0]);
+    expect(o('nuit-etoile-8')).toEqual([7, 7, 0]);
+  });
+
+  it('suit la largeur affichée', async () => {
+    await render(<BandeauNuit largeur={195} />);
+    const st = [screen.getByTestId('nuit-etoile-0', { includeHiddenElements: true }).props.style]
+      .flat(3)
+      .find((x) => x?.width);
+    expect(st.width).toBeCloseTo(4, 5);
+    expect(st.left).toBeCloseTo((36 - 4) / 2, 5);
+  });
 });
