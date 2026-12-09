@@ -61,7 +61,7 @@ describe('Jour de l’an', () => {
     expect(themeDuMoment(d(1, 1))).toBe('jourAn');
     expect(themeDuMoment(d(1, 3))).toBe('jourAn');
     expect(themeDuMoment(d(1, 3, 19, 59))).toBe('jourAn');
-    expect(themeDuMoment(d(1, 4))).toBe('hiver');
+    expect(themeDuMoment(d(1, 4))).toBe('epiphanie');
   });
 
   it('cède à la nuit : la nuit du 31 décembre garde son bandeau', () => {
@@ -82,5 +82,27 @@ describe('salutationDuMoment', () => {
     expect(salutationDuMoment(d(7, 14, 23))).toBe('Bonsoir');
     expect(salutationDuMoment(d(7, 14, 12))).toBe('Bonjour');
     expect(salutationDuMoment(d(12, 15, 6, 30))).toBe('Bonsoir');
+  });
+});
+
+describe('Épiphanie', () => {
+  it('s’affiche du 4 au 12 janvier en journée', () => {
+    expect(themeDuMoment(d(1, 3))).toBe('jourAn');
+    expect(themeDuMoment(d(1, 4))).toBe('epiphanie');
+    expect(themeDuMoment(d(1, 6))).toBe('epiphanie');
+    expect(themeDuMoment(d(1, 12))).toBe('epiphanie');
+    expect(themeDuMoment(d(1, 12, 19, 59))).toBe('epiphanie');
+    expect(themeDuMoment(d(1, 13))).toBe('hiver');
+  });
+
+  it('cède à la nuit : la nuit du 6 janvier garde son bandeau', () => {
+    expect(themeDuMoment(d(1, 6, 22, 0))).toBe('nuit');
+    expect(themeDuMoment(d(1, 6, 6, 59))).toBe('nuit');
+    expect(themeDuMoment(d(1, 6, 7, 0))).toBe('epiphanie');
+  });
+
+  it('ne change pas la salutation', () => {
+    expect(salutationDuMoment(d(1, 6, 12))).toBe('Bonjour');
+    expect(salutationDuMoment(d(1, 6, 22))).toBe('Bonsoir');
   });
 });

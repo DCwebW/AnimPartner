@@ -4,10 +4,10 @@
 // suivants (design/propositions/<N°>-<thème>/palette.json) s'ajoutent telles quelles.
 // Fichier généré une fois depuis THEMES ; les valeurs se corrigent dans le design.
 
-export type CleTheme = 'beauTemps' | 'nuit' | 'hiver' | 'automne' | 'noel' | 'jourAn';
+export type CleTheme = 'beauTemps' | 'nuit' | 'hiver' | 'automne' | 'noel' | 'jourAn' | 'epiphanie';
 
 export type Palette = {
-  key: 'Vent' | 'Nuit' | 'Hiver' | 'Automne' | 'Noel' | 'JourAn';
+  key: 'Vent' | 'Nuit' | 'Hiver' | 'Automne' | 'Noel' | 'JourAn' | 'Epiphanie';
   engrenage_fond: string;
   engrenage_bord: string;
   fond_scene: string;
@@ -294,6 +294,47 @@ export const PALETTES: Record<CleTheme, Palette> = {
     bord_bouton: 'rgba(74, 63, 54, 0.4)',
     ombre_bouton: 'rgba(74, 63, 54, 0.18)',
     lien: '#80103F',
+  },
+  epiphanie: {
+    key: 'Epiphanie',
+    engrenage_fond: '#FFFFFF',
+    engrenage_bord: 'rgba(74, 63, 54, 0.4)',
+    fond_scene: '#F3CF82',
+    salut: 'Bonjour',
+    icone: 'eclaircie',
+    icone_c: '#7A2F7F',
+    feuille: '#FFF4DC',
+    hach1: '#7A2F7F',
+    op1: 0.08,
+    hach2: '#4B1F57',
+    op2: 0.06,
+    ombre: 'rgba(35, 32, 30, 0.18)',
+    encre: '#23201E',
+    encre2: '#5E4A5F',
+    poignee: 'rgba(74, 63, 54, 0.3)',
+    trait: '#4A3F36',
+    trait_op: 0.55,
+    ficelle: '#7A2F7F',
+    oeillet: '#C9A227',
+    recto: '#FFFFFF',
+    recto_hach: '#E0B85A',
+    recto_hach_op: 0.2,
+    recto_tirets: '#7A2F7F',
+    recto_accent: '#7A2F7F',
+    puce_fond: '#F1DDF2',
+    puce_texte: '#5E1F63',
+    verso: '#4B1F57',
+    verso_hach: '#371540',
+    verso_hach_op: 0.45,
+    verso_tirets: '#FFFFFF',
+    verso_texte: '#FFFFFF',
+    verso_kicker: '#F6E3A8',
+    verso_expl: '#F3E4F4',
+    bouton: '#7A2F7F',
+    bouton_texte: '#FFFFFF',
+    bord_bouton: 'rgba(74, 63, 54, 0.4)',
+    ombre_bouton: 'rgba(74, 63, 54, 0.18)',
+    lien: '#5E1F63',
   },
 };
 

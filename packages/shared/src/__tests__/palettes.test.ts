@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { CLES_PALETTE, PALETTES, type CleTheme } from '../themes/palettes';
 
-const THEMES: CleTheme[] = ['beauTemps', 'nuit', 'hiver', 'automne', 'noel', 'jourAn'];
+const THEMES: CleTheme[] = ['beauTemps', 'nuit', 'hiver', 'automne', 'noel', 'jourAn', 'epiphanie'];
 const COULEUR = /^(#[0-9A-F]{6}|rgba\(\d{1,3}, \d{1,3}, \d{1,3}, (0|1|0?\.\d+)\))$/;
 
 describe('palettes', () => {
@@ -46,6 +46,17 @@ describe('palettes', () => {
     );
     for (const cle of CLES_PALETTE)
       expect({ cle, v: PALETTES.jourAn[cle] }).toEqual({ cle, v: json[cle] });
+  });
+
+  it('reprend palette.json de la proposition 03-epiphanie', () => {
+    const json = JSON.parse(
+      readFileSync(
+        join(__dirname, '../../../../design/propositions/03-epiphanie/palette.json'),
+        'utf8',
+      ),
+    );
+    for (const cle of CLES_PALETTE)
+      expect({ cle, v: PALETTES.epiphanie[cle] }).toEqual({ cle, v: json[cle] });
   });
 
   it('reprend les valeurs clés du thème beau temps', () => {
