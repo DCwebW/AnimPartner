@@ -2,6 +2,7 @@ import { PALETTES, type CleTheme, type Palette } from '@animpartner/shared';
 import type { ReactNode } from 'react';
 
 import { BandeauAutomne } from '@/bandeaux/BandeauAutomne';
+import { BandeauEpiphanie } from '@/bandeaux/BandeauEpiphanie';
 import { BandeauHiver } from '@/bandeaux/BandeauHiver';
 import { BandeauJourAn } from '@/bandeaux/BandeauJourAn';
 import { BandeauNoel } from '@/bandeaux/BandeauNoel';
@@ -15,6 +16,8 @@ export function paletteDe(cle: CleTheme): Palette {
 /** La scène du bandeau du thème, à la largeur de l'écran. */
 export function bandeauDe(cle: CleTheme, largeur: number): ReactNode {
   switch (cle) {
+    case 'epiphanie':
+      return <BandeauEpiphanie largeur={largeur} />;
     case 'jourAn':
       return <BandeauJourAn largeur={largeur} />;
     case 'noel':
