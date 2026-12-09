@@ -183,6 +183,22 @@
       "w": 390,
       "x": 4590,
       "y": 3444
+    },
+    "MvpVentChoix.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "MVP 3 · Choix du jeu — beau temps",
+      "w": 390,
+      "x": 5060,
+      "y": 3444
+    },
+    "MvpVentChoixInactif.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "MVP 3 · Choix du jeu — Questions inactif",
+      "w": 390,
+      "x": 5530,
+      "y": 3444
     }
   },
   "createdOnFiles": {
@@ -241,7 +257,9 @@
     "MvpAutomneEnigme.dc.html",
     "MvpAutomneReponse.dc.html",
     "MvpVentFiltreAge.dc.html",
-    "MvpNuitFiltreAge.dc.html"
+    "MvpNuitFiltreAge.dc.html",
+    "MvpVentChoix.dc.html",
+    "MvpVentChoixInactif.dc.html"
   ],
   "pages": [],
   "title": "AnimPartner — Design"
