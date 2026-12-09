@@ -68,6 +68,14 @@ describe('animations du bandeau de l’Épiphanie', () => {
     expect(opacite).toBeLessThanOrEqual(0.9);
   });
 
+  it('les étoiles scintillent : opacité entre 0,25 et 1', async () => {
+    await render(<BandeauEpiphanie largeur={390} />);
+    await avancer(1000);
+    const opacite = styleDe('epiphanie-etoile-0').opacity ?? 1;
+    expect(opacite).toBeLessThan(1);
+    expect(opacite).toBeGreaterThanOrEqual(0.25);
+  });
+
   it('animations réduites : rien ne bouge', async () => {
     mockAnimationsReduites = true;
     await render(<BandeauEpiphanie largeur={390} />);

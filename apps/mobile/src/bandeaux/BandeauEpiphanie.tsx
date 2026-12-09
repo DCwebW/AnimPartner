@@ -56,7 +56,16 @@ function EtoileAnimee({ k, i, actif }: { k: number; i: number; actif: boolean })
   });
   const c = 7;
   return (
-    <Piece k={k} x={e.x - c} y={e.y - c} l={2 * c} h={2 * c} origine={[c, c]} style={style}>
+    <Piece
+      k={k}
+      x={e.x - c}
+      y={e.y - c}
+      l={2 * c}
+      h={2 * c}
+      origine={[c, c]}
+      style={style}
+      testID={`epiphanie-etoile-${i}`}
+    >
       <Path
         d={`M${e.x} ${e.y - 5}L${e.x + 1.5} ${e.y - 1.5}L${e.x + 5} ${e.y}L${e.x + 1.5} ${e.y + 1.5}L${e.x} ${e.y + 5}L${e.x - 1.5} ${e.y + 1.5}L${e.x - 5} ${e.y}L${e.x - 1.5} ${e.y - 1.5}Z`}
         fill={CREME}
