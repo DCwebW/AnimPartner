@@ -29,3 +29,16 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
+
+// Navigation simulée : `useRouter().push` est un espion partagé, et `useFocusEffect` joue
+// son effet au montage, comme un écran qui prend le focus.
+jest.mock('expo-router', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { useEffect } = require('react');
+  const routeur = { push: jest.fn(), back: jest.fn(), replace: jest.fn() };
+  return {
+    useRouter: () => routeur,
+    useFocusEffect: (effet: () => void | (() => void)) => useEffect(effet, [effet]),
+    useLocalSearchParams: jest.fn(),
+  };
+});

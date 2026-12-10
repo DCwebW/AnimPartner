@@ -9,7 +9,6 @@ import {
   enigmesAffichables,
   enigmesPourAge,
   formaterDateDuJour,
-  salutationAvecPrenom,
   type AgeGroupe,
   type Aleatoire,
   type Enigme,
@@ -34,7 +33,6 @@ import {
   type LayoutChangeEvent,
 } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { POLICES } from '@/theme/polices';
 
@@ -43,11 +41,10 @@ import { CarteEnigme, libelleEtiquette, type Cote, type Sens } from './CarteEnig
 import { HAUTEUR_ETIQUETTE, LARGEUR_ETIQUETTE, type Face } from './Etiquette';
 import { IconeDe, IconeEntonnoir, IconeRetourner } from './icones';
 import { FeuilleAge } from './FeuilleAge';
-import { Papier } from './Papier';
+import { CadreFeuille } from './CadreFeuille';
+import { Salutation } from './Salutation';
 import { libelleEntonnoir } from './pastillesAge';
 
-/** Part de la hauteur occupée par la feuille relevée, sous le bandeau. */
-const PART_FEUILLE = 0.85;
 /** Agrandissement de l'étiquette dans la maquette, réduit si la place manque. */
 const ECHELLE_ETIQUETTE = 1.1;
 
@@ -97,7 +94,6 @@ export function EcranEnigme({
   age = null,
   onChangerAge,
 }: Props) {
-  const insets = useSafeAreaInsets();
   // Le tirage et la première énigme naissent ensemble : si React appelle l'initialiseur
   // deux fois (mode strict), il garde un couple cohérent et n'en saute aucune.
   const [{ tirer, premiere }, setTirage] = useState(() => {
@@ -247,120 +243,104 @@ export function EcranEnigme({
   const distance = largeurFenetre / echelle;
 
   return (
-    <View style={[styles.ecran, { backgroundColor: p.fond_scene, paddingTop: insets.top }]}>
-      <View style={styles.scene}>
-        <View style={styles.bandeau}>{bandeau}</View>
-
-        <View
-          style={[
-            styles.feuille,
-            { backgroundColor: p.feuille, boxShadow: `0px -10px 30px ${p.ombre}` },
-          ]}
-        >
-          <Papier palette={p} />
-
-          <View style={[styles.contenu, { paddingBottom: 26 + insets.bottom }]}>
-            <View style={styles.entete}>
-              <View style={styles.salutation}>
-                <Text accessibilityRole="header" style={[styles.salut, { color: p.encre }]}>
-                  {salutationAvecPrenom(p.salut, prenom)}
-                </Text>
-                <Text style={[styles.date, { color: p.encre2 }]}>{date}</Text>
-              </View>
-              {onChangerAge ? (
-                <View style={styles.colonneDroite}>
-                  <BoutonEntonnoir
-                    palette={p}
-                    age={age}
-                    refBouton={entonnoir}
-                    onPress={() => setFiltreOuvert(true)}
-                  />
-                </View>
-              ) : null}
-            </View>
-
-            <View style={styles.zoneEtiquette} onLayout={surMesure}>
-              <View style={[styles.pile, { transform: [{ scale: echelle }] }]}>
-                {cartes.map((c) => (
-                  <CarteEnigme
-                    key={c.cle}
-                    enigme={c.enigme}
-                    palette={p}
-                    face={c.face}
-                    entree={c.entree}
-                    sortie={c.sortie}
-                    largeurEcran={largeurFenetre}
-                    distance={distance}
-                    peutReculer={peutReculer(historique)}
-                    verrou={verrou}
-                    onVerrouPris={() => (occupe.current = true)}
-                    onVerrouRendu={() => (occupe.current = false)}
-                    onBalayee={(sens) => changer(sens, true)}
-                    onAction={(sens) => changer(sens)}
-                    onRetournee={(arrivee) => surRetournee(c, arrivee)}
-                    onEntree={() => surEntree(c)}
-                    onSortie={() => surSortie(c.cle)}
-                  />
-                ))}
-              </View>
-            </View>
-
-            <View style={styles.actions}>
-              {face === 'recto' ? (
-                <>
-                  <BoutonPrincipal
-                    palette={p}
-                    libelle="Voir la réponse"
-                    icone={<IconeRetourner taille={20} couleur={p.bouton_texte} />}
-                    onPress={() => retourner('verso')}
-                  />
-                  <BoutonSecondaire
-                    palette={p}
-                    libelle="Une autre énigme"
-                    icone={<IconeDe taille={18} couleur={p.lien} />}
-                    onPress={autreEnigme}
-                  />
-                </>
-              ) : (
-                <>
-                  <BoutonPrincipal
-                    palette={p}
-                    libelle="Une autre énigme"
-                    icone={<IconeDe taille={20} couleur={p.bouton_texte} />}
-                    onPress={autreEnigme}
-                  />
-                  <BoutonSecondaire
-                    palette={p}
-                    libelle="Revoir l'énigme"
-                    icone={<IconeRetourner taille={18} couleur={p.lien} />}
-                    onPress={() => retourner('recto')}
-                  />
-                </>
-              )}
-            </View>
+    <CadreFeuille
+      palette={p}
+      bandeau={bandeau}
+      superposition={
+        onChangerAge ? (
+          <FeuilleAge
+            palette={p}
+            enigmes={enigmes}
+            age={age}
+            ouvert={filtreOuvert}
+            onValider={(nouvelAge) => {
+              onChangerAge(nouvelAge);
+              setFiltreOuvert(false);
+            }}
+            onFermer={() => setFiltreOuvert(false)}
+            onFermee={() => {
+              // Le focus du lecteur d'écran revient sur l'entonnoir.
+              const noeud = entonnoir.current ? findNodeHandle(entonnoir.current) : null;
+              if (noeud) AccessibilityInfo.setAccessibilityFocus(noeud);
+            }}
+          />
+        ) : null
+      }
+    >
+      <View style={styles.entete}>
+        <Salutation palette={p} prenom={prenom} date={date} />
+        {onChangerAge ? (
+          <View style={styles.colonneDroite}>
+            <BoutonEntonnoir
+              palette={p}
+              age={age}
+              refBouton={entonnoir}
+              onPress={() => setFiltreOuvert(true)}
+            />
           </View>
+        ) : null}
+      </View>
+
+      <View style={styles.zoneEtiquette} onLayout={surMesure}>
+        <View style={[styles.pile, { transform: [{ scale: echelle }] }]}>
+          {cartes.map((c) => (
+            <CarteEnigme
+              key={c.cle}
+              enigme={c.enigme}
+              palette={p}
+              face={c.face}
+              entree={c.entree}
+              sortie={c.sortie}
+              largeurEcran={largeurFenetre}
+              distance={distance}
+              peutReculer={peutReculer(historique)}
+              verrou={verrou}
+              onVerrouPris={() => (occupe.current = true)}
+              onVerrouRendu={() => (occupe.current = false)}
+              onBalayee={(sens) => changer(sens, true)}
+              onAction={(sens) => changer(sens)}
+              onRetournee={(arrivee) => surRetournee(c, arrivee)}
+              onEntree={() => surEntree(c)}
+              onSortie={() => surSortie(c.cle)}
+            />
+          ))}
         </View>
       </View>
 
-      {onChangerAge ? (
-        <FeuilleAge
-          palette={p}
-          enigmes={enigmes}
-          age={age}
-          ouvert={filtreOuvert}
-          onValider={(nouvelAge) => {
-            onChangerAge(nouvelAge);
-            setFiltreOuvert(false);
-          }}
-          onFermer={() => setFiltreOuvert(false)}
-          onFermee={() => {
-            // Le focus du lecteur d'écran revient sur l'entonnoir.
-            const noeud = entonnoir.current ? findNodeHandle(entonnoir.current) : null;
-            if (noeud) AccessibilityInfo.setAccessibilityFocus(noeud);
-          }}
-        />
-      ) : null}
-    </View>
+      <View style={styles.actions}>
+        {face === 'recto' ? (
+          <>
+            <BoutonPrincipal
+              palette={p}
+              libelle="Voir la réponse"
+              icone={<IconeRetourner taille={20} couleur={p.bouton_texte} />}
+              onPress={() => retourner('verso')}
+            />
+            <BoutonSecondaire
+              palette={p}
+              libelle="Une autre énigme"
+              icone={<IconeDe taille={18} couleur={p.lien} />}
+              onPress={autreEnigme}
+            />
+          </>
+        ) : (
+          <>
+            <BoutonPrincipal
+              palette={p}
+              libelle="Une autre énigme"
+              icone={<IconeDe taille={20} couleur={p.bouton_texte} />}
+              onPress={autreEnigme}
+            />
+            <BoutonSecondaire
+              palette={p}
+              libelle="Revoir l'énigme"
+              icone={<IconeRetourner taille={18} couleur={p.lien} />}
+              onPress={() => retourner('recto')}
+            />
+          </>
+        )}
+      </View>
+    </CadreFeuille>
   );
 }
 
@@ -415,32 +395,12 @@ function BoutonEntonnoir({
 }
 
 const styles = StyleSheet.create({
-  ecran: { flex: 1 },
-  scene: { flex: 1 },
-  bandeau: { position: 'absolute', top: 0, left: 0, right: 0 },
-  feuille: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: `${PART_FEUILLE * 100}%`,
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 26,
-    overflow: 'hidden',
-  },
-  contenu: {
-    flex: 1,
-    paddingTop: 30,
-    paddingHorizontal: 20,
-    gap: 12,
-  },
   entete: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: 12,
   },
-  salutation: { flex: 1, gap: 4, minWidth: 0, paddingTop: 4 },
   colonneDroite: { gap: 10 },
   entonnoir: {
     width: 46,
@@ -463,8 +423,6 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   texteBadge: { fontFamily: POLICES.nunito800, fontSize: 11 },
-  salut: { fontFamily: POLICES.fraunces700, fontSize: 25 },
-  date: { fontFamily: POLICES.nunito400, fontSize: 13 },
   zoneEtiquette: {
     flex: 1,
     minHeight: 0,

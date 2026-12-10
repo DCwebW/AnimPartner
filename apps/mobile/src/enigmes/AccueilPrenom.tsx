@@ -4,14 +4,14 @@ import { useModeTheme } from '@/reglages/useModeTheme';
 import { usePrenom } from '@/reglages/usePrenom';
 import { paletteDe } from '@/theme/themes';
 
-import { EcranDuMoment } from './EcranDuMoment';
+import { EcranAccueil } from '@/accueil/EcranAccueil';
 import { FormulairePrenom } from './FormulairePrenom';
 
 type Props = { maintenant?: () => Date };
 
 const horloge = () => new Date();
 
-/** Pose la question du prénom à la première ouverture, puis l'écran d'énigme. */
+/** Pose la question du prénom à la première ouverture, puis le choix du jeu. */
 export function AccueilPrenom({ maintenant = horloge }: Props) {
   const { prenom, charge, passe, enregistrer, passer } = usePrenom();
   const { mode, charge: modeCharge } = useModeTheme();
@@ -27,5 +27,5 @@ export function AccueilPrenom({ maintenant = horloge }: Props) {
       />
     );
   }
-  return <EcranDuMoment maintenant={maintenant} />;
+  return <EcranAccueil maintenant={maintenant} />;
 }
