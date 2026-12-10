@@ -1,10 +1,8 @@
-import { CATALOGUE } from '@animpartner/shared';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import Accueil from '@/app/index';
-import { lierQuestion } from '@/enigmes/typographie';
 import { reinitialiserModeTheme } from '@/reglages/useModeTheme';
 import { reinitialiserPrenom } from '@/reglages/usePrenom';
 
@@ -35,14 +33,13 @@ describe("Écran d'accueil", () => {
     reinitialiserModeTheme();
   });
 
-  it('montre une énigme du catalogue dans le thème du moment', async () => {
+  it('montre le choix du jeu dans le thème du moment, pas une énigme', async () => {
     await render(<Accueil />, { wrapper: GestureHandlerRootView });
-    // Première ouverture : la question du prénom passe avant l'énigme.
+    // Première ouverture : la question du prénom passe avant le choix.
     await fireEvent.press(screen.getByRole('button', { name: 'Plus tard' }));
 
     expect(screen.getByRole('header', { name: 'Bonjour' })).toBeOnTheScreen();
-    const affichee = CATALOGUE.filter((e) => screen.queryByText(lierQuestion(e.question)) !== null);
-    expect(affichee).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Voir la réponse' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Énigmes, devine qui je suis' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Voir la réponse' })).toBeNull();
   });
 });

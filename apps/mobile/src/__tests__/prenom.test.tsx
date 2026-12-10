@@ -43,7 +43,7 @@ describe('première ouverture', () => {
   it('pose la question avant l’énigme', async () => {
     await ouvrir();
     expect(screen.getByLabelText('Ton prénom')).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Voir la réponse' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Énigmes, devine qui je suis' })).toBeNull();
   });
 
   it('refuse un prénom vide', async () => {

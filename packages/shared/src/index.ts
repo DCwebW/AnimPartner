@@ -31,3 +31,10 @@ export {
   type AgeGroupe,
 } from './enigmes/filtrage';
 export { AGE_COUVERT_MAX, AGE_COUVERT_MIN } from './enigmes/controles';
+export {
+  COULEURS_JEUX,
+  OPACITE_DESACTIVE,
+  calendrierApparition,
+  type CalendrierApparition,
+  type RangBouton,
+} from './accueil/jeux';

@@ -8,6 +8,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { FournisseurLancement } from './LancementContext';
 import { FONDU_ENTREE_MS, delaiAvantMasquage, dureeSortie } from './enchainement';
 
 // Mêmes fonds unis que le splash natif (`app.json`), pour un passage sans saut.
@@ -36,7 +37,7 @@ export function Lancement({ affiche, pret, children }: Props) {
 
   return (
     <View style={styles.racine}>
-      {children}
+      <FournisseurLancement value={termine}>{children}</FournisseurLancement>
       {!termine && <EcranChargement affiche={affiche} pret={pret} onTermine={terminer} />}
     </View>
   );
