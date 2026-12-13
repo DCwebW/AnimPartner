@@ -199,6 +199,46 @@
       "w": 390,
       "x": 5530,
       "y": 3444
+    },
+    "MvpVentParametres.dc.html": {
+      "x": 6000,
+      "y": 3444,
+      "w": 390,
+      "h": 844,
+      "is_interactive": true,
+      "title": "MVP 4 · Paramètres — prénom"
+    },
+    "MvpVentParametresTheme.dc.html": {
+      "x": 6470,
+      "y": 3444,
+      "w": 390,
+      "h": 844,
+      "is_interactive": true,
+      "title": "MVP 4 · Paramètres — thème, rien de choisi"
+    },
+    "MvpVentParametresThemeChoisi.dc.html": {
+      "x": 6940,
+      "y": 3444,
+      "w": 390,
+      "h": 844,
+      "is_interactive": true,
+      "title": "MVP 4 · Paramètres — thème choisi"
+    },
+    "MvpVentParametresEffacer.dc.html": {
+      "x": 7410,
+      "y": 3444,
+      "w": 390,
+      "h": 844,
+      "is_interactive": true,
+      "title": "MVP 4 · Paramètres — effacer mes données"
+    },
+    "MvpVentParametresAPropos.dc.html": {
+      "x": 7880,
+      "y": 3444,
+      "w": 390,
+      "h": 844,
+      "is_interactive": true,
+      "title": "MVP 4 · Paramètres — à propos"
     }
   },
   "createdOnFiles": {
@@ -232,6 +272,13 @@
       "w": 240,
       "x": 0,
       "y": 3164
+    },
+    "n5": {
+      "fill": "blue",
+      "text": "Thème — règle (décidée le 13 décembre 2026) : un thème choisi dans les paramètres passe avant les thèmes de fête (Noël, Jour de l'an, Épiphanie). En « Automatique » (le défaut), le thème du moment s'applique comme aujourd'hui, fêtes comprises.",
+      "w": 320,
+      "x": 8350,
+      "y": 3444
     }
   },
   "order": [
@@ -259,7 +306,12 @@
     "MvpVentFiltreAge.dc.html",
     "MvpNuitFiltreAge.dc.html",
     "MvpVentChoix.dc.html",
-    "MvpVentChoixInactif.dc.html"
+    "MvpVentChoixInactif.dc.html",
+    "MvpVentParametres.dc.html",
+    "MvpVentParametresTheme.dc.html",
+    "MvpVentParametresThemeChoisi.dc.html",
+    "MvpVentParametresEffacer.dc.html",
+    "MvpVentParametresAPropos.dc.html"
   ],
   "pages": [],
   "title": "AnimPartner — Design"
