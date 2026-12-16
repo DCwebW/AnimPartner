@@ -106,3 +106,25 @@ describe('Épiphanie', () => {
     expect(salutationDuMoment(d(1, 6, 22))).toBe('Bonsoir');
   });
 });
+
+describe('Chandeleur', () => {
+  it('s’affiche du 28 janvier au 3 février en journée', () => {
+    expect(themeDuMoment(d(1, 27))).toBe('hiver');
+    expect(themeDuMoment(d(1, 28))).toBe('chandeleur');
+    expect(themeDuMoment(d(2, 2))).toBe('chandeleur');
+    expect(themeDuMoment(d(2, 3))).toBe('chandeleur');
+    expect(themeDuMoment(d(2, 3, 19, 59))).toBe('chandeleur');
+    expect(themeDuMoment(d(2, 4))).toBe('hiver');
+  });
+
+  it('cède à la nuit : la nuit du 2 février garde son bandeau', () => {
+    expect(themeDuMoment(d(2, 2, 22, 0))).toBe('nuit');
+    expect(themeDuMoment(d(2, 2, 6, 59))).toBe('nuit');
+    expect(themeDuMoment(d(2, 2, 7, 0))).toBe('chandeleur');
+  });
+
+  it('ne change pas la salutation', () => {
+    expect(salutationDuMoment(d(2, 2, 12))).toBe('Bonjour');
+    expect(salutationDuMoment(d(2, 2, 22))).toBe('Bonsoir');
+  });
+});

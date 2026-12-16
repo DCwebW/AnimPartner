@@ -16,6 +16,8 @@ export function themeDuMoment(date: Date): CleTheme {
   if (mois === 12 && date.getDate() <= 26) return 'noel';
   if ((mois === 12 && date.getDate() >= 27) || (mois === 1 && date.getDate() <= 3)) return 'jourAn';
   if (mois === 1 && date.getDate() <= 12) return 'epiphanie';
+  if ((mois === 1 && date.getDate() >= 28) || (mois === 2 && date.getDate() <= 3))
+    return 'chandeleur';
   if (mois === 12 || mois <= 2) return 'hiver';
   if (mois >= 9) return 'automne';
   return 'beauTemps';

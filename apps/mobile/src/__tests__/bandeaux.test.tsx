@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react-native';
 import type { ComponentType } from 'react';
 
 import { BandeauAutomne } from '@/bandeaux/BandeauAutomne';
+import { BandeauChandeleur } from '@/bandeaux/BandeauChandeleur';
 import { BandeauEpiphanie } from '@/bandeaux/BandeauEpiphanie';
 import { BandeauHiver } from '@/bandeaux/BandeauHiver';
 import { BandeauJourAn } from '@/bandeaux/BandeauJourAn';
@@ -17,6 +18,7 @@ const BANDEAUX: [string, string, ComponentType<{ largeur: number }>][] = [
   ['Noël', 'bandeau-noel', BandeauNoel],
   ['Jour de l’an', 'bandeau-jour-an', BandeauJourAn],
   ['Épiphanie', 'bandeau-epiphanie', BandeauEpiphanie],
+  ['Chandeleur', 'bandeau-chandeleur', BandeauChandeleur],
 ];
 
 describe.each(BANDEAUX)('bandeau %s', (_nom, testID, Bandeau) => {

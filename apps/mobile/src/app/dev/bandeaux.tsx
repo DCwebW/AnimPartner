@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, Text, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BandeauAutomne } from '@/bandeaux/BandeauAutomne';
+import { BandeauChandeleur } from '@/bandeaux/BandeauChandeleur';
 import { BandeauEpiphanie } from '@/bandeaux/BandeauEpiphanie';
 import { BandeauHiver } from '@/bandeaux/BandeauHiver';
 import { BandeauJourAn } from '@/bandeaux/BandeauJourAn';
@@ -10,7 +11,7 @@ import { BandeauNuit } from '@/bandeaux/BandeauNuit';
 import { BandeauVent } from '@/bandeaux/BandeauVent';
 import { POLICES } from '@/theme/polices';
 
-// Route de développement : les sept bandeaux l'un sous l'autre, pour la recette.
+// Route de développement : les huit bandeaux l'un sous l'autre, pour la recette.
 export default function DevBandeaux() {
   const { width } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
@@ -31,6 +32,8 @@ export default function DevBandeaux() {
       <BandeauJourAn largeur={width} />
       <Text style={styles.titre}>Épiphanie</Text>
       <BandeauEpiphanie largeur={width} />
+      <Text style={styles.titre}>Chandeleur</Text>
+      <BandeauChandeleur largeur={width} />
     </ScrollView>
   );
 }
