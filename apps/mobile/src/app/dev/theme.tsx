@@ -11,9 +11,10 @@ const CLES: readonly string[] = [
   'noel',
   'jourAn',
   'epiphanie',
+  'chandeleur',
 ] satisfies CleTheme[];
 
-// Route de développement : /dev/theme?theme=nuit (beauTemps, nuit, hiver, automne, noel, jourAn ou epiphanie)
+// Route de développement : /dev/theme?theme=nuit (beauTemps, nuit, hiver, automne, noel, jourAn, epiphanie ou chandeleur)
 // force le thème pour la recette ; sans valeur reconnue, c'est le thème du moment.
 export default function DevTheme() {
   const { theme } = useLocalSearchParams<{ theme?: string }>();
