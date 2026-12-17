@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import {
   cancelAnimation,
@@ -13,9 +13,16 @@ import {
 
 import { phaseDepart } from './noel';
 
-/** Vrai quand les animations peuvent tourner : mouvement non réduit, app au premier plan. */
+/**
+ * Quand sa valeur est `true`, les bandeaux dessous restent figés : les vignettes du choix de
+ * thème ne bougent pas, sauf celle de l'option sélectionnée.
+ */
+export const BandeauxFiges = createContext(false);
+
+/** Vrai quand les animations peuvent tourner : mouvement non réduit, app au premier plan, pas figé. */
 export function useAnimationsActives(): boolean {
   const reduites = useReducedMotion();
+  const figes = useContext(BandeauxFiges);
   const [premierPlan, setPremierPlan] = useState(AppState.currentState !== 'background');
   useEffect(() => {
     const abonnement = AppState.addEventListener('change', (etat) =>
@@ -23,7 +30,7 @@ export function useAnimationsActives(): boolean {
     );
     return () => abonnement.remove();
   }, []);
-  return !reduites && premierPlan;
+  return !reduites && premierPlan && !figes;
 }
 
 /**
