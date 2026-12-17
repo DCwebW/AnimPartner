@@ -237,6 +237,18 @@ describe('volet Thème', () => {
     expect(screen.getByLabelText('Ton prénom')).toBeOnTheScreen();
   });
 
+  it('après « Appliquer », rouvrir le volet montre l’option appliquée cochée et « Appliquer » inactif', async () => {
+    await rendre();
+    await ouvrirThemes();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Noël' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Appliquer' }));
+    await avancer();
+    await fireEvent.press(screen.getByRole('button', { name: /^Changer de thème/ }));
+    await avancer();
+    expect(screen.getByRole('radio', { name: 'Noël, thème actuel' })).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Appliquer' })).toBeDisabled();
+  });
+
   it('abandonne la sélection non appliquée en revenant en arrière', async () => {
     await rendre();
     await ouvrirThemes();

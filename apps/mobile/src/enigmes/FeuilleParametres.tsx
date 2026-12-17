@@ -125,7 +125,11 @@ export function FeuilleParametres({
 
   const aller = (vers: Volet) => {
     if (vers === volet) return;
-    if (vers === 'theme') enregistrerPrenom();
+    if (vers === 'theme') {
+      enregistrerPrenom();
+      // La sélection repart du mode appliqué à chaque ouverture du volet.
+      setChoix(idDuMode(mode));
+    }
     setVolet(vers);
     setEnTransition(true);
     progression.set(
@@ -140,7 +144,6 @@ export function FeuilleParametres({
         },
       ),
     );
-    if (vers === 'parametres') setChoix(idDuMode(mode));
   };
 
   const appliquer = () => {

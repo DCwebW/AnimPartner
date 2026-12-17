@@ -50,6 +50,14 @@ describe('themeDuJour', () => {
   });
 });
 
+describe('themeAffiche, priorité', () => {
+  it('un thème fixe passe avant la fête, l’automatique garde la fête', () => {
+    const noel = d(12, 25);
+    expect(themeAffiche({ mode: 'fixe', theme: 'hiver' }, noel)).toBe('hiver');
+    expect(themeAffiche({ mode: 'automatique' }, noel)).toBe('noel');
+  });
+});
+
 describe('themeAffiche', () => {
   it('suit themeDuMoment en automatique', () => {
     for (const date of [d(12, 20), d(12, 27), d(7, 10), d(7, 10, 22)]) {
