@@ -25,3 +25,8 @@ export async function ecrirePrenom(saisi: string): Promise<string | null> {
   await AsyncStorage.setItem(CLE_PRENOM, JSON.stringify(prenom));
   return prenom;
 }
+
+/** Efface le prénom mémorisé (champ vidé dans les paramètres). */
+export async function effacerPrenom(): Promise<void> {
+  await AsyncStorage.removeItem(CLE_PRENOM);
+}

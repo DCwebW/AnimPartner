@@ -23,6 +23,17 @@ export {
   themeDuJour,
   type ModeTheme,
 } from './themes/modeTheme';
+export {
+  AIDE_AUTOMATIQUE,
+  AIDE_UN_THEME_PAR_JOUR,
+  NOMS_THEMES,
+  NOM_AUTOMATIQUE,
+  NOM_UN_THEME_PAR_JOUR,
+  idOptionDuMode,
+  nomDuMode,
+  optionsTheme,
+  type OptionTheme,
+} from './themes/optionsTheme';
 export { PRENOM_MAX, PrenomSchema, nettoyerPrenom, salutationAvecPrenom } from './prenom';
 export {
   AgeGroupeSchema,

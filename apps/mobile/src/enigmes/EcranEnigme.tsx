@@ -12,6 +12,7 @@ import {
   type AgeGroupe,
   type Aleatoire,
   type Enigme,
+  type ModeTheme,
   type Palette,
 } from '@animpartner/shared';
 import {
@@ -39,8 +40,9 @@ import { POLICES } from '@/theme/polices';
 import { BoutonPrincipal, BoutonSecondaire } from './Boutons';
 import { CarteEnigme, libelleEtiquette, type Cote, type Sens } from './CarteEnigme';
 import { HAUTEUR_ETIQUETTE, LARGEUR_ETIQUETTE, type Face } from './Etiquette';
-import { IconeDe, IconeEntonnoir, IconeRetourner } from './icones';
+import { IconeDe, IconeEngrenage, IconeEntonnoir, IconeRetourner } from './icones';
 import { FeuilleAge } from './FeuilleAge';
+import { FeuilleParametres } from './FeuilleParametres';
 import { CadreFeuille } from './CadreFeuille';
 import { Salutation } from './Salutation';
 import { libelleEntonnoir } from './pastillesAge';
@@ -60,6 +62,15 @@ type Carte = {
   sortie: Cote | null;
 };
 
+/** Ce que la feuille des paramètres lit et change ; absent, l'engrenage n'est pas proposé. */
+export type Parametres = {
+  prenom: string | null;
+  /** Reçoit le prénom nettoyé, vide quand l'animateur a vidé le champ. */
+  onChangerPrenom: (prenom: string) => void;
+  mode: ModeTheme;
+  onChangerMode: (mode: ModeTheme) => void;
+};
+
 type Props = {
   palette: Palette;
   /** La scène du bandeau, à la largeur de l'écran. */
@@ -76,6 +87,8 @@ type Props = {
   age?: number | null;
   /** Applique un nouvel âge (ou `null`) ; absent, le bouton de filtre n'est pas proposé. */
   onChangerAge?: (age: AgeGroupe) => void;
+  /** Réglages de la feuille des paramètres, ouverte par l'engrenage. */
+  parametres?: Parametres;
 };
 
 /** Les énigmes de l'âge ; si aucune ne convient, toutes (le tirage refuse une liste vide). */
@@ -93,6 +106,7 @@ export function EcranEnigme({
   prenom,
   age = null,
   onChangerAge,
+  parametres,
 }: Props) {
   // Le tirage et la première énigme naissent ensemble : si React appelle l'initialiseur
   // deux fois (mode strict), il garde un couple cohérent et n'en saute aucune.
@@ -164,7 +178,9 @@ export function EcranEnigme({
   // Recalculée à chaque rendu : EcranDuMoment la rafraîchit au retour au premier plan.
   const date = formaterDateDuJour(maintenant ?? new Date());
   const [filtreOuvert, setFiltreOuvert] = useState(false);
+  const [parametresOuverts, setParametresOuverts] = useState(false);
   const entonnoir = useRef<ComponentRef<typeof View>>(null);
+  const engrenage = useRef<ComponentRef<typeof View>>(null);
   const [zone, setZone] = useState({ largeur: 0, hauteur: 0 });
 
   const retourner = (vers: Face) => {
@@ -247,36 +263,66 @@ export function EcranEnigme({
       palette={p}
       bandeau={bandeau}
       superposition={
-        onChangerAge ? (
-          <FeuilleAge
-            palette={p}
-            enigmes={enigmes}
-            age={age}
-            ouvert={filtreOuvert}
-            onValider={(nouvelAge) => {
-              onChangerAge(nouvelAge);
-              setFiltreOuvert(false);
-            }}
-            onFermer={() => setFiltreOuvert(false)}
-            onFermee={() => {
-              // Le focus du lecteur d'écran revient sur l'entonnoir.
-              const noeud = entonnoir.current ? findNodeHandle(entonnoir.current) : null;
-              if (noeud) AccessibilityInfo.setAccessibilityFocus(noeud);
-            }}
-          />
-        ) : null
+        <>
+          {onChangerAge ? (
+            <FeuilleAge
+              palette={p}
+              enigmes={enigmes}
+              age={age}
+              ouvert={filtreOuvert}
+              onValider={(nouvelAge) => {
+                onChangerAge(nouvelAge);
+                setFiltreOuvert(false);
+              }}
+              onFermer={() => setFiltreOuvert(false)}
+              onFermee={() => {
+                // Le focus du lecteur d'écran revient sur l'entonnoir.
+                const noeud = entonnoir.current ? findNodeHandle(entonnoir.current) : null;
+                if (noeud) AccessibilityInfo.setAccessibilityFocus(noeud);
+              }}
+            />
+          ) : null}
+          {parametres ? (
+            <FeuilleParametres
+              palette={p}
+              ouvert={parametresOuverts}
+              prenom={parametres.prenom}
+              onChangerPrenom={parametres.onChangerPrenom}
+              mode={parametres.mode}
+              onChangerMode={parametres.onChangerMode}
+              onFermer={() => setParametresOuverts(false)}
+              onFermee={() => {
+                // Le focus du lecteur d'écran revient sur l'engrenage.
+                const noeud = engrenage.current ? findNodeHandle(engrenage.current) : null;
+                if (noeud) AccessibilityInfo.setAccessibilityFocus(noeud);
+              }}
+            />
+          ) : null}
+        </>
       }
     >
       <View style={styles.entete}>
         <Salutation palette={p} prenom={prenom} date={date} />
-        {onChangerAge ? (
+        {parametres || onChangerAge ? (
           <View style={styles.colonneDroite}>
-            <BoutonEntonnoir
-              palette={p}
-              age={age}
-              refBouton={entonnoir}
-              onPress={() => setFiltreOuvert(true)}
-            />
+            {parametres ? (
+              <BoutonRond
+                palette={p}
+                libelle="Paramètres"
+                refBouton={engrenage}
+                onPress={() => setParametresOuverts(true)}
+              >
+                <IconeEngrenage taille={22} couleur={p.encre} />
+              </BoutonRond>
+            ) : null}
+            {onChangerAge ? (
+              <BoutonEntonnoir
+                palette={p}
+                age={age}
+                refBouton={entonnoir}
+                onPress={() => setFiltreOuvert(true)}
+              />
+            ) : null}
           </View>
         ) : null}
       </View>
@@ -341,6 +387,42 @@ export function EcranEnigme({
         )}
       </View>
     </CadreFeuille>
+  );
+}
+
+/** Bouton rond de 46 px (zone tactile de 48 px) des en-têtes : l'engrenage. */
+function BoutonRond({
+  palette: p,
+  libelle,
+  refBouton,
+  onPress,
+  children,
+}: {
+  palette: Palette;
+  libelle: string;
+  refBouton: RefObject<ComponentRef<typeof View> | null>;
+  onPress: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Pressable
+      ref={refBouton}
+      accessibilityRole="button"
+      accessibilityLabel={libelle}
+      hitSlop={1}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.entonnoir,
+        {
+          backgroundColor: p.engrenage_fond,
+          borderColor: p.engrenage_bord,
+          boxShadow: `1px 1.5px 0px ${p.ombre_bouton}`,
+          opacity: pressed ? 0.7 : 1,
+        },
+      ]}
+    >
+      {children}
+    </Pressable>
   );
 }
 

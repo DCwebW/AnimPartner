@@ -91,3 +91,109 @@ export function IconeCoche({ taille, couleur }: Props) {
     </Svg>
   );
 }
+
+/** Un engrenage : ouvrir les paramètres. */
+export function IconeEngrenage({ taille, couleur }: Props) {
+  return (
+    <Svg
+      width={taille}
+      height={taille}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={couleur}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Path
+        d="M18.88 9.87 L21.46 10.38 L21.46 13.62 L18.88 14.13 L18.37 15.36 L19.84 17.54 L17.54 19.84 L15.36 18.37 L14.13 18.88 L13.62 21.46 L10.38 21.46 L9.87 18.88 L8.64 18.37 L6.46 19.84 L4.16 17.54 L5.63 15.36 L5.12 14.13 L2.54 13.62 L2.54 10.38 L5.12 9.87 L5.63 8.64 L4.16 6.46 L6.46 4.16 L8.64 5.63 L9.87 5.12 L10.38 2.54 L13.62 2.54 L14.13 5.12 L15.36 5.63 L17.54 4.16 L19.84 6.46 L18.37 8.64Z"
+        strokeWidth={1.9}
+      />
+      <Circle cx={12} cy={12} r={3} strokeWidth={1.9} />
+    </Svg>
+  );
+}
+
+/** Une croix : fermer la feuille. */
+export function IconeFermer({ taille, couleur }: Props) {
+  return (
+    <Svg
+      width={taille}
+      height={taille}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={couleur}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Path d="M6.2 6.4L17.8 17.6M17.6 6.2L6.4 17.8" strokeWidth={2.1} />
+    </Svg>
+  );
+}
+
+/** Une flèche vers la gauche : revenir au volet précédent. */
+export function IconeFlecheRetour({ taille, couleur }: Props) {
+  return (
+    <Svg
+      width={taille}
+      height={taille}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={couleur}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Path d="M19 12H5M11 6l-6 6 6 6" />
+    </Svg>
+  );
+}
+
+/** Un chevron vers la droite : ouvrir un volet. */
+export function IconeChevron({ taille, couleur }: Props) {
+  return (
+    <Svg
+      width={taille}
+      height={taille}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={couleur}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Path d="M9 6l6 6-6 6" strokeWidth={2.2} />
+    </Svg>
+  );
+}
+
+/** Un calendrier : thème automatique. */
+export function IconeAutomatique({ taille, couleur }: Props) {
+  return (
+    <Svg
+      width={taille}
+      height={taille}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={couleur}
+      strokeWidth={1.9}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Rect x={3.5} y={5} width={17} height={15.5} rx={3} />
+      <Path d="M3.5 10h17M8 3v4M16 3v4" />
+      <Path d="M12 12.4l1.05 2.05 2.25.33-1.63 1.58.39 2.24L12 17.55l-2.06 1.05.39-2.24-1.63-1.58 2.25-.33z" />
+    </Svg>
+  );
+}

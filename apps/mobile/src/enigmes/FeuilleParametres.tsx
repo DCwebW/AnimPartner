@@ -1,0 +1,420 @@
+import {
+  PRENOM_MAX,
+  idOptionDuMode,
+  nettoyerPrenom,
+  nomDuMode,
+  optionsTheme,
+  type ModeTheme,
+  type Palette,
+} from '@animpartner/shared';
+import { useEffect, useRef, useState, type ComponentRef, type RefObject } from 'react';
+import {
+  AccessibilityInfo,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  findNodeHandle,
+  useWindowDimensions,
+} from 'react-native';
+import Animated, {
+  Easing,
+  runOnJS,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { POLICES } from '@/theme/polices';
+
+import { ChoixTheme } from './ChoixTheme';
+import { FeuilleModale } from './FeuilleModale';
+import { IconeChevron, IconeFermer } from './icones';
+import { Papier } from './Papier';
+
+const DUREE_GLISSEMENT_MS = 340;
+const DUREE_FONDU_MS = 160;
+/** Part de la hauteur de la fenêtre que prend le volet Thème. */
+const PART_VOLET_THEME = 0.78;
+
+type Volet = 'parametres' | 'theme';
+
+type Props = {
+  /** Palette du thème affiché. */
+  palette: Palette;
+  ouvert: boolean;
+  /** Prénom enregistré, ou `null`. */
+  prenom: string | null;
+  /** Reçoit le prénom nettoyé ; chaîne vide : l'animateur a vidé le champ. */
+  onChangerPrenom: (prenom: string) => void;
+  /** Le mode de thème appliqué. */
+  mode: ModeTheme;
+  onChangerMode: (mode: ModeTheme) => void;
+  onFermer: () => void;
+  /** La feuille est complètement fermée : le focus peut revenir à l'engrenage. */
+  onFermee: () => void;
+};
+
+/**
+ * Feuille des paramètres, ouverte par l'engrenage par-dessus l'écran d'énigme : un volet
+ * Paramètres (prénom, thème) et un volet Thème, qui glissent l'un à la place de l'autre.
+ */
+export function FeuilleParametres({
+  palette: p,
+  ouvert,
+  prenom,
+  onChangerPrenom,
+  mode,
+  onChangerMode,
+  onFermer,
+  onFermee,
+}: Props) {
+  const insets = useSafeAreaInsets();
+  const { height: hauteurFenetre } = useWindowDimensions();
+  const reduit = useReducedMotion();
+  const [volet, setVolet] = useState<Volet>('parametres');
+  const [enTransition, setEnTransition] = useState(false);
+  const [saisie, setSaisie] = useState(prenom ?? '');
+  const [choix, setChoix] = useState(() => idDuMode(mode));
+  const [largeur, setLargeur] = useState(0);
+  const [hauteurParametres, setHauteurParametres] = useState(0);
+  const progression = useSharedValue(0);
+  const titreParametres = useRef<ComponentRef<typeof Text>>(null);
+  const titreTheme = useRef<ComponentRef<typeof Text>>(null);
+
+  const hauteurTheme = Math.round(hauteurFenetre * PART_VOLET_THEME - insets.top);
+
+  // À chaque ouverture : retour au volet Paramètres, saisie et sélection repartent des valeurs
+  // enregistrées (une sélection non appliquée est abandonnée).
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    if (!ouvert) return;
+    setVolet('parametres');
+    setEnTransition(false);
+    progression.set(0);
+    setSaisie(prenom ?? '');
+    setChoix(idDuMode(mode));
+    // Seule l'ouverture réinitialise.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ouvert]);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  const enregistrerPrenom = () => {
+    const nettoye = nettoyerPrenom(saisie);
+    setSaisie(nettoye);
+    if (nettoye !== (prenom ?? '')) onChangerPrenom(nettoye);
+  };
+
+  const fermer = () => {
+    enregistrerPrenom();
+    onFermer();
+  };
+
+  const focaliser = (titre: typeof titreParametres) => {
+    const noeud = titre.current ? findNodeHandle(titre.current) : null;
+    if (noeud) AccessibilityInfo.setAccessibilityFocus(noeud);
+  };
+
+  const finTransition = (vers: Volet) => {
+    setEnTransition(false);
+    focaliser(vers === 'theme' ? titreTheme : titreParametres);
+  };
+
+  const aller = (vers: Volet) => {
+    if (vers === volet) return;
+    if (vers === 'theme') {
+      enregistrerPrenom();
+      // La sélection repart du mode appliqué à chaque ouverture du volet.
+      setChoix(idDuMode(mode));
+    }
+    setVolet(vers);
+    setEnTransition(true);
+    progression.set(
+      withTiming(
+        vers === 'theme' ? 1 : 0,
+        {
+          duration: reduit ? DUREE_FONDU_MS : DUREE_GLISSEMENT_MS,
+          easing: Easing.inOut(Easing.cubic),
+        },
+        (fini) => {
+          if (fini) runOnJS(finTransition)(vers);
+        },
+      ),
+    );
+  };
+
+  const appliquer = () => {
+    const option = optionDe(choix);
+    if (option) onChangerMode(option);
+    aller('parametres');
+  };
+
+  // Le contenu glisse vers la droite, le volet appelé arrive par la gauche. Avec la
+  // réduction des animations, un fondu remplace le glissement.
+  const styleParametres = useAnimatedStyle(() =>
+    reduit
+      ? { opacity: 1 - progression.get() }
+      : { transform: [{ translateX: progression.get() * largeur }] },
+  );
+  const styleTheme = useAnimatedStyle(() =>
+    reduit
+      ? { opacity: progression.get() }
+      : { transform: [{ translateX: (progression.get() - 1) * largeur }] },
+  );
+  const styleHauteur = useAnimatedStyle(() =>
+    hauteurParametres > 0
+      ? { height: hauteurParametres + progression.get() * (hauteurTheme - hauteurParametres) }
+      : {},
+  );
+
+  const cacheParametres = volet !== 'parametres';
+  const cacheTheme = volet !== 'theme';
+
+  return (
+    <FeuilleModale
+      testID="modale-parametres"
+      palette={p}
+      ouvert={ouvert}
+      onFermer={fermer}
+      onFermee={onFermee}
+      libelleVoile="Fermer les paramètres"
+      refFocus={titreParametres}
+      surRetourAndroid={() => (volet === 'theme' ? aller('parametres') : fermer())}
+    >
+      <Animated.View
+        style={[styles.volets, styleHauteur]}
+        onLayout={(e) => setLargeur(e.nativeEvent.layout.width)}
+      >
+        <Animated.View
+          style={[
+            styles.volet,
+            styleParametres,
+            // Le volet caché ne se lit pas et ne s'atteint pas au clavier : il quitte l'arbre.
+            cacheParametres && !enTransition ? styles.absent : null,
+          ]}
+          accessibilityElementsHidden={cacheParametres}
+          importantForAccessibility={cacheParametres ? 'no-hide-descendants' : 'auto'}
+          pointerEvents={cacheParametres ? 'none' : 'auto'}
+          onLayout={(e) => {
+            const h = e.nativeEvent.layout.height;
+            if (h > 0) setHauteurParametres(h);
+          }}
+        >
+          <VoletParametres
+            palette={p}
+            titre={titreParametres}
+            saisie={saisie}
+            onSaisir={setSaisie}
+            onEnregistrer={enregistrerPrenom}
+            nomTheme={nomDuMode(mode)}
+            onFermer={fermer}
+            onThemes={() => aller('theme')}
+          />
+        </Animated.View>
+
+        <Animated.View
+          style={[styles.volet, styleTheme, cacheTheme && !enTransition ? styles.absent : null]}
+          accessibilityElementsHidden={cacheTheme}
+          importantForAccessibility={cacheTheme ? 'no-hide-descendants' : 'auto'}
+          pointerEvents={cacheTheme ? 'none' : 'auto'}
+        >
+          <ChoixTheme
+            palette={p}
+            titre={titreTheme}
+            mode={mode}
+            choix={choix}
+            hauteur={hauteurTheme}
+            onChoisir={setChoix}
+            onAppliquer={appliquer}
+            onRetour={() => aller('parametres')}
+          />
+        </Animated.View>
+      </Animated.View>
+    </FeuilleModale>
+  );
+}
+
+const idDuMode = idOptionDuMode;
+
+/** Le mode qui correspond à l'identifiant d'une option. */
+function optionDe(id: string): ModeTheme | null {
+  return optionsTheme().find((o) => o.id === id)?.mode ?? null;
+}
+
+function VoletParametres({
+  palette: p,
+  titre,
+  saisie,
+  onSaisir,
+  onEnregistrer,
+  nomTheme,
+  onFermer,
+  onThemes,
+}: {
+  palette: Palette;
+  titre: RefObject<ComponentRef<typeof Text> | null>;
+  saisie: string;
+  onSaisir: (s: string) => void;
+  onEnregistrer: () => void;
+  nomTheme: string;
+  onFermer: () => void;
+  onThemes: () => void;
+}) {
+  return (
+    <View style={styles.contenuVolet}>
+      <View style={styles.ligneTitre}>
+        <Text ref={titre} accessibilityRole="header" style={[styles.titre, { color: p.encre }]}>
+          Paramètres
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Fermer les paramètres"
+          onPress={onFermer}
+          hitSlop={1}
+          style={({ pressed }) => [
+            styles.rond,
+            {
+              backgroundColor: p.engrenage_fond,
+              borderColor: p.engrenage_bord,
+              boxShadow: `1px 1.5px 0px ${p.ombre_bouton}`,
+              opacity: pressed ? 0.7 : 1,
+            },
+          ]}
+        >
+          <IconeFermer taille={20} couleur={p.encre} />
+        </Pressable>
+      </View>
+
+      <View style={styles.groupeChamp}>
+        <Text style={[styles.etiquetteChamp, { color: p.encre }]}>Ton prénom</Text>
+        <TextInput
+          accessibilityLabel="Ton prénom"
+          accessibilityHint="Il s’affiche dans le bonjour, en haut de l’écran."
+          value={saisie}
+          onChangeText={onSaisir}
+          onBlur={onEnregistrer}
+          onSubmitEditing={onEnregistrer}
+          maxLength={PRENOM_MAX}
+          autoCapitalize="words"
+          autoCorrect={false}
+          returnKeyType="done"
+          style={[
+            styles.champ,
+            { color: p.encre, backgroundColor: p.feuille, borderColor: p.engrenage_bord },
+          ]}
+        />
+        <Text style={[styles.aideChamp, { color: p.encre2 }]}>
+          Il s’affiche dans le bonjour, en haut de l’écran.
+        </Text>
+      </View>
+
+      <View style={styles.rangees}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Changer de thème. Actuel : ${nomTheme}`}
+          onPress={onThemes}
+          style={({ pressed }) => [
+            styles.rangee,
+            {
+              minHeight: 68,
+              backgroundColor: p.feuille,
+              borderColor: p.engrenage_bord,
+              boxShadow: `1px 1.5px 0px ${p.ombre_bouton}`,
+              opacity: pressed ? 0.8 : 1,
+              borderTopLeftRadius: 22,
+              borderTopRightRadius: 26,
+              borderBottomRightRadius: 21,
+              borderBottomLeftRadius: 25,
+            },
+          ]}
+        >
+          <Papier palette={p} />
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={styles.pastilles}
+          >
+            {[p.fond_scene, p.bouton, p.feuille].map((couleur, i) => (
+              <View
+                key={i}
+                style={[
+                  styles.pastille,
+                  {
+                    backgroundColor: couleur,
+                    borderColor: p.engrenage_bord,
+                    boxShadow: `0px 0px 0px 1.5px ${p.engrenage_fond}`,
+                    zIndex: 3 - i,
+                  },
+                ]}
+              />
+            ))}
+          </View>
+          <View style={styles.textesRangee}>
+            <Text style={[styles.titreRangee, { color: p.encre }]}>Changer de thème</Text>
+            <Text style={[styles.sousTitreRangee, { color: p.encre2 }]}>Actuel : {nomTheme}</Text>
+          </View>
+          <IconeChevron taille={22} couleur={p.lien} />
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  volets: { overflow: 'hidden' },
+  // Les volets se posent l'un sur l'autre : la hauteur de la feuille suit celle du volet appelé.
+  volet: { position: 'absolute', top: 0, left: 0, right: 0 },
+  absent: { display: 'none' },
+  contenuVolet: { gap: 14 },
+  ligneTitre: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  titre: { fontFamily: POLICES.fraunces700, fontSize: 23, flexShrink: 1 },
+  rond: {
+    width: 46,
+    height: 46,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.4,
+    borderRadius: 999,
+  },
+  groupeChamp: { gap: 8 },
+  etiquetteChamp: { fontFamily: POLICES.nunito800, fontSize: 14 },
+  champ: {
+    height: 52,
+    paddingHorizontal: 16,
+    borderWidth: 1.4,
+    borderRadius: 12,
+    fontFamily: POLICES.nunito700,
+    fontSize: 17,
+  },
+  aideChamp: { fontFamily: POLICES.nunito400, fontSize: 13, lineHeight: 18 },
+  rangees: { gap: 10 },
+  rangee: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 10,
+    paddingLeft: 12,
+    paddingRight: 14,
+    borderWidth: 1.4,
+    overflow: 'hidden',
+  },
+  pastilles: { width: 62, flexDirection: 'row', justifyContent: 'center', paddingLeft: 8 },
+  pastille: {
+    width: 26,
+    height: 26,
+    marginLeft: -8,
+    borderWidth: 1.4,
+    borderRadius: 999,
+  },
+  textesRangee: { flex: 1, minWidth: 0, gap: 2 },
+  titreRangee: { fontFamily: POLICES.nunito800, fontSize: 16 },
+  sousTitreRangee: { fontFamily: POLICES.nunito600, fontSize: 13 },
+});

@@ -1,7 +1,7 @@
 import { nettoyerPrenom } from '@animpartner/shared';
 import { useEffect, useSyncExternalStore } from 'react';
 
-import { ecrirePrenom, lirePrenom } from './prenom';
+import { ecrirePrenom, effacerPrenom, lirePrenom } from './prenom';
 
 type Etat = { prenom: string | null; charge: boolean; passe: boolean };
 
@@ -31,6 +31,20 @@ async function enregistrer(saisi: string) {
   publier({ prenom, charge: true, passe: true });
 }
 
+/**
+ * Modification depuis les paramètres : un prénom vide efface le prénom mémorisé. Comme pour
+ * `enregistrer`, la session garde la valeur même si l'écriture échoue.
+ */
+async function modifier(saisi: string) {
+  const prenom = nettoyerPrenom(saisi);
+  if (prenom === '') {
+    publier({ prenom: null, charge: true, passe: true });
+    await effacerPrenom().catch(() => {});
+    return;
+  }
+  await enregistrer(prenom);
+}
+
 /** « Plus tard » : pas de prénom pour cette session, la question reviendra à l'ouverture suivante. */
 function passer() {
   publier({ ...etat, passe: true });
@@ -57,5 +71,5 @@ export function usePrenom() {
     () => etat,
   );
   useEffect(lancerLecture, []);
-  return { ...courant, enregistrer, passer };
+  return { ...courant, enregistrer, modifier, passer };
 }

@@ -2,6 +2,7 @@ import type { CleTheme } from '@animpartner/shared';
 import { useWindowDimensions } from 'react-native';
 
 import { useAgeGroupe } from '@/reglages/useAgeGroupe';
+import { useModeTheme } from '@/reglages/useModeTheme';
 import { usePrenom } from '@/reglages/usePrenom';
 import { bandeauDe } from '@/theme/themes';
 
@@ -19,7 +20,8 @@ type Props = {
 export function EcranDuMoment({ force, maintenant }: Props) {
   const { width } = useWindowDimensions();
   const moment = useMoment(force, maintenant);
-  const { prenom, charge: prenomCharge } = usePrenom();
+  const { prenom, charge: prenomCharge, modifier } = usePrenom();
+  const { mode, changer: changerMode } = useModeTheme();
   const { age, charge: ageCharge, changer: changerAge } = useAgeGroupe();
 
   // Rien tant que les réglages mémorisés ne sont pas lus : pas de thème par défaut remplacé ensuite.
@@ -32,6 +34,12 @@ export function EcranDuMoment({ force, maintenant }: Props) {
       prenom={prenom}
       age={age}
       onChangerAge={changerAge}
+      parametres={{
+        prenom,
+        onChangerPrenom: (saisi) => void modifier(saisi),
+        mode,
+        onChangerMode: changerMode,
+      }}
     />
   );
 }
