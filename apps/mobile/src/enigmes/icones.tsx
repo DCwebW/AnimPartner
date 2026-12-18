@@ -197,3 +197,25 @@ export function IconeAutomatique({ taille, couleur }: Props) {
     </Svg>
   );
 }
+
+/** Un téléphone allumé : garder l'écran allumé. */
+export function IconeTelephone({ taille, couleur }: Props) {
+  return (
+    <Svg
+      width={taille}
+      height={taille}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={couleur}
+      strokeWidth={1.9}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Rect x={6.5} y={2.8} width={11} height={18.4} rx={2.6} />
+      <Path d="M10.6 18h2.8" />
+      <Path d="M12 7.2v1.3M9.2 10.4h1.2M13.6 10.4h1.2M12 12.3v1.3" />
+    </Svg>
+  );
+}

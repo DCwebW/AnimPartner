@@ -32,7 +32,8 @@ import { POLICES } from '@/theme/polices';
 
 import { ChoixTheme } from './ChoixTheme';
 import { FeuilleModale } from './FeuilleModale';
-import { IconeChevron, IconeFermer } from './icones';
+import { IconeChevron, IconeFermer, IconeTelephone } from './icones';
+import { Interrupteur } from './Interrupteur';
 import { Papier } from './Papier';
 
 const DUREE_GLISSEMENT_MS = 340;
@@ -53,6 +54,9 @@ type Props = {
   /** Le mode de thème appliqué. */
   mode: ModeTheme;
   onChangerMode: (mode: ModeTheme) => void;
+  /** Garder l'écran allumé pendant la lecture des énigmes. */
+  ecranAllume: boolean;
+  onChangerEcranAllume: (allume: boolean) => void;
   onFermer: () => void;
   /** La feuille est complètement fermée : le focus peut revenir à l'engrenage. */
   onFermee: () => void;
@@ -69,6 +73,8 @@ export function FeuilleParametres({
   onChangerPrenom,
   mode,
   onChangerMode,
+  ecranAllume,
+  onChangerEcranAllume,
   onFermer,
   onFermee,
 }: Props) {
@@ -210,6 +216,8 @@ export function FeuilleParametres({
             onSaisir={setSaisie}
             onEnregistrer={enregistrerPrenom}
             nomTheme={nomDuMode(mode)}
+            ecranAllume={ecranAllume}
+            onChangerEcranAllume={onChangerEcranAllume}
             onFermer={fermer}
             onThemes={() => aller('theme')}
           />
@@ -251,6 +259,8 @@ function VoletParametres({
   onSaisir,
   onEnregistrer,
   nomTheme,
+  ecranAllume,
+  onChangerEcranAllume,
   onFermer,
   onThemes,
 }: {
@@ -260,6 +270,8 @@ function VoletParametres({
   onSaisir: (s: string) => void;
   onEnregistrer: () => void;
   nomTheme: string;
+  ecranAllume: boolean;
+  onChangerEcranAllume: (allume: boolean) => void;
   onFermer: () => void;
   onThemes: () => void;
 }) {
@@ -358,6 +370,49 @@ function VoletParametres({
           </View>
           <IconeChevron taille={22} couleur={p.lien} />
         </Pressable>
+
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityLabel="Garder l’écran allumé"
+          accessibilityHint="Pendant la lecture des énigmes"
+          accessibilityState={{ checked: ecranAllume }}
+          onPress={() => onChangerEcranAllume(!ecranAllume)}
+          style={({ pressed }) => [
+            styles.rangee,
+            {
+              minHeight: 64,
+              backgroundColor: p.feuille,
+              borderColor: p.engrenage_bord,
+              boxShadow: `1px 1.5px 0px ${p.ombre_bouton}`,
+              opacity: pressed ? 0.8 : 1,
+              borderTopLeftRadius: 25,
+              borderTopRightRadius: 21,
+              borderBottomRightRadius: 22,
+              borderBottomLeftRadius: 26,
+            },
+          ]}
+        >
+          <Papier palette={p} />
+          <View style={styles.iconeRangee}>
+            <IconeTelephone taille={26} couleur={p.recto_accent} />
+          </View>
+          <View style={styles.textesRangee}>
+            <Text style={[styles.titreRangee, { color: p.encre }]}>Garder l’écran allumé</Text>
+            <Text style={[styles.sousTitreRangee, { color: p.encre2 }]}>
+              Pendant la lecture des énigmes
+            </Text>
+          </View>
+          <Interrupteur
+            allume={ecranAllume}
+            couleurs={{
+              pisteEteinte: p.puce_fond,
+              boutonEteint: p.encre2,
+              pisteAllumee: p.bouton,
+              boutonAllume: p.bouton_texte,
+              bord: p.engrenage_bord,
+            }}
+          />
+        </Pressable>
       </View>
     </View>
   );
@@ -406,6 +461,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.4,
     overflow: 'hidden',
   },
+  iconeRangee: { width: 62, alignItems: 'center' },
   pastilles: { width: 62, flexDirection: 'row', justifyContent: 'center', paddingLeft: 8 },
   pastille: {
     width: 26,
