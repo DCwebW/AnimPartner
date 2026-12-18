@@ -42,6 +42,7 @@ import { CarteEnigme, libelleEtiquette, type Cote, type Sens } from './CarteEnig
 import { HAUTEUR_ETIQUETTE, LARGEUR_ETIQUETTE, type Face } from './Etiquette';
 import { IconeDe, IconeEngrenage, IconeEntonnoir, IconeRetourner } from './icones';
 import { FeuilleAge } from './FeuilleAge';
+import { useGardeEveil } from '@/reglages/useGardeEveil';
 import { FeuilleParametres } from './FeuilleParametres';
 import { CadreFeuille } from './CadreFeuille';
 import { Salutation } from './Salutation';
@@ -69,6 +70,9 @@ export type Parametres = {
   onChangerPrenom: (prenom: string) => void;
   mode: ModeTheme;
   onChangerMode: (mode: ModeTheme) => void;
+  /** Garder l'écran allumé tant que l'écran d'énigme est affiché. */
+  ecranAllume: boolean;
+  onChangerEcranAllume: (allume: boolean) => void;
 };
 
 type Props = {
@@ -108,6 +112,8 @@ export function EcranEnigme({
   onChangerAge,
   parametres,
 }: Props) {
+  // L'écran reste allumé tant que cet écran est monté, feuille des paramètres ouverte comprise.
+  useGardeEveil(parametres?.ecranAllume ?? false);
   // Le tirage et la première énigme naissent ensemble : si React appelle l'initialiseur
   // deux fois (mode strict), il garde un couple cohérent et n'en saute aucune.
   const [{ tirer, premiere }, setTirage] = useState(() => {
@@ -290,6 +296,8 @@ export function EcranEnigme({
               onChangerPrenom={parametres.onChangerPrenom}
               mode={parametres.mode}
               onChangerMode={parametres.onChangerMode}
+              ecranAllume={parametres.ecranAllume}
+              onChangerEcranAllume={parametres.onChangerEcranAllume}
               onFermer={() => setParametresOuverts(false)}
               onFermee={() => {
                 // Le focus du lecteur d'écran revient sur l'engrenage.
