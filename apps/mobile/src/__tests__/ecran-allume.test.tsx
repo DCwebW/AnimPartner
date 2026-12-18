@@ -93,6 +93,7 @@ describe('verrou d’éveil', () => {
     await rendre();
     await ouvrirFeuille();
     expect(screen.getByLabelText('Ton prénom')).toBeOnTheScreen();
+    expect(activer).toHaveBeenCalledTimes(1);
     expect(desactiver).not.toHaveBeenCalled();
   });
 
