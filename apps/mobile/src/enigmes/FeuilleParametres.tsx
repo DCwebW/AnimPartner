@@ -10,6 +10,7 @@ import {
 import { useEffect, useRef, useState, type ComponentRef, type RefObject } from 'react';
 import {
   AccessibilityInfo,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -30,9 +31,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { POLICES } from '@/theme/polices';
 
+import { BoutonPrincipal, BoutonSecondaire } from './Boutons';
 import { ChoixTheme } from './ChoixTheme';
 import { FeuilleModale } from './FeuilleModale';
-import { IconeChevron, IconeFermer, IconeTelephone } from './icones';
+import { IconeChevron, IconeCorbeille, IconeFermer, IconeTelephone } from './icones';
 import { Interrupteur } from './Interrupteur';
 import { Papier } from './Papier';
 
@@ -57,6 +59,8 @@ type Props = {
   /** Garder l'écran allumé pendant la lecture des énigmes. */
   ecranAllume: boolean;
   onChangerEcranAllume: (allume: boolean) => void;
+  /** Efface les données du téléphone ; rejette si l'effacement échoue. */
+  onToutEffacer: () => Promise<void>;
   onFermer: () => void;
   /** La feuille est complètement fermée : le focus peut revenir à l'engrenage. */
   onFermee: () => void;
@@ -75,6 +79,7 @@ export function FeuilleParametres({
   onChangerMode,
   ecranAllume,
   onChangerEcranAllume,
+  onToutEffacer,
   onFermer,
   onFermee,
 }: Props) {
@@ -85,6 +90,8 @@ export function FeuilleParametres({
   const [enTransition, setEnTransition] = useState(false);
   const [saisie, setSaisie] = useState(prenom ?? '');
   const [choix, setChoix] = useState(() => idDuMode(mode));
+  const [confirmer, setConfirmer] = useState(false);
+  const [echecEffacement, setEchecEffacement] = useState(false);
   const [largeur, setLargeur] = useState(0);
   const [hauteurParametres, setHauteurParametres] = useState(0);
   const progression = useSharedValue(0);
@@ -103,6 +110,8 @@ export function FeuilleParametres({
     progression.set(0);
     setSaisie(prenom ?? '');
     setChoix(idDuMode(mode));
+    setConfirmer(false);
+    setEchecEffacement(false);
     // Seule l'ouverture réinitialise.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ouvert]);
@@ -116,6 +125,19 @@ export function FeuilleParametres({
 
   const fermer = () => {
     enregistrerPrenom();
+    onFermer();
+  };
+
+  const toutEffacer = async () => {
+    try {
+      await onToutEffacer();
+    } catch {
+      setEchecEffacement(true);
+      return;
+    }
+    // Le champ est vidé avant la fermeture : elle ne doit pas réécrire l'ancien prénom.
+    setSaisie('');
+    setConfirmer(false);
     onFermer();
   };
 
@@ -218,6 +240,17 @@ export function FeuilleParametres({
             nomTheme={nomDuMode(mode)}
             ecranAllume={ecranAllume}
             onChangerEcranAllume={onChangerEcranAllume}
+            confirmer={confirmer}
+            echecEffacement={echecEffacement}
+            onDemanderEffacement={() => {
+              setEchecEffacement(false);
+              setConfirmer(true);
+            }}
+            onAnnulerEffacement={() => {
+              setEchecEffacement(false);
+              setConfirmer(false);
+            }}
+            onToutEffacer={toutEffacer}
             onFermer={fermer}
             onThemes={() => aller('theme')}
           />
@@ -261,6 +294,11 @@ function VoletParametres({
   nomTheme,
   ecranAllume,
   onChangerEcranAllume,
+  confirmer,
+  echecEffacement,
+  onDemanderEffacement,
+  onAnnulerEffacement,
+  onToutEffacer,
   onFermer,
   onThemes,
 }: {
@@ -272,9 +310,24 @@ function VoletParametres({
   nomTheme: string;
   ecranAllume: boolean;
   onChangerEcranAllume: (allume: boolean) => void;
+  confirmer: boolean;
+  echecEffacement: boolean;
+  onDemanderEffacement: () => void;
+  onAnnulerEffacement: () => void;
+  onToutEffacer: () => void;
   onFermer: () => void;
   onThemes: () => void;
 }) {
+  const texteConfirmation = useRef<ComponentRef<typeof Text>>(null);
+
+  // Le focus du lecteur d'écran va sur le texte de confirmation quand il apparaît.
+  useEffect(() => {
+    // `findNodeHandle` n'existe pas sur le web : y lever une erreur dans un effet ferait planter l'écran.
+    if (!confirmer || Platform.OS === 'web') return;
+    const noeud = texteConfirmation.current ? findNodeHandle(texteConfirmation.current) : null;
+    if (noeud) AccessibilityInfo.setAccessibilityFocus(noeud);
+  }, [confirmer]);
+
   return (
     <View style={styles.contenuVolet}>
       <View style={styles.ligneTitre}>
@@ -414,6 +467,54 @@ function VoletParametres({
           />
         </Pressable>
       </View>
+
+      {confirmer ? (
+        <View
+          style={[
+            styles.confirmation,
+            {
+              backgroundColor: p.engrenage_fond,
+              borderColor: p.engrenage_bord,
+              boxShadow: `1px 1.5px 0px ${p.ombre_bouton}`,
+            },
+          ]}
+        >
+          <Text
+            ref={texteConfirmation}
+            accessible
+            accessibilityRole="alert"
+            style={[styles.texteConfirmation, { color: p.encre }]}
+          >
+            Le prénom, l’âge du groupe et les réglages seront effacés de ce téléphone.
+          </Text>
+          {echecEffacement ? (
+            <Text accessibilityRole="alert" style={[styles.texteConfirmation, { color: p.encre }]}>
+              L’effacement n’a pas abouti. Réessaie.
+            </Text>
+          ) : null}
+          <View style={styles.actionsConfirmation}>
+            <BoutonPrincipal
+              palette={p}
+              libelle="Tout effacer"
+              icone={null}
+              onPress={onToutEffacer}
+            />
+            <BoutonSecondaire
+              palette={p}
+              libelle="Annuler"
+              icone={null}
+              onPress={onAnnulerEffacement}
+            />
+          </View>
+        </View>
+      ) : (
+        <BoutonSecondaire
+          palette={p}
+          libelle="Effacer mes données"
+          icone={<IconeCorbeille taille={18} couleur={p.lien} />}
+          onPress={onDemanderEffacement}
+        />
+      )}
     </View>
   );
 }
@@ -450,6 +551,17 @@ const styles = StyleSheet.create({
     fontSize: 17,
   },
   aideChamp: { fontFamily: POLICES.nunito400, fontSize: 13, lineHeight: 18 },
+  confirmation: {
+    gap: 12,
+    padding: 14,
+    borderWidth: 1.4,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 18,
+    borderBottomRightRadius: 24,
+    borderBottomLeftRadius: 20,
+  },
+  texteConfirmation: { fontFamily: POLICES.nunito600, fontSize: 14, lineHeight: 20 },
+  actionsConfirmation: { gap: 4 },
   rangees: { gap: 10 },
   rangee: {
     flexDirection: 'row',

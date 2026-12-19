@@ -37,6 +37,11 @@ function abonner(ecouteur: () => void) {
   };
 }
 
+/** Après l'effacement des données : thème automatique, sans toucher au stockage. */
+export function remettreModeThemeParDefaut() {
+  publier({ mode: MODE_AUTOMATIQUE, charge: true });
+}
+
 /** Pour les tests : revient à l'état initial, avant toute lecture. */
 export function reinitialiserModeTheme() {
   etat = { mode: MODE_AUTOMATIQUE, charge: false };

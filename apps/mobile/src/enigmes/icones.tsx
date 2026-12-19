@@ -219,3 +219,24 @@ export function IconeTelephone({ taille, couleur }: Props) {
     </Svg>
   );
 }
+
+/** Une corbeille : effacer mes données. */
+export function IconeCorbeille({ taille, couleur }: Props) {
+  return (
+    <Svg
+      width={taille}
+      height={taille}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={couleur}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Path d="M4.5 6.8h15M9.5 6.6V4.4h5v2.2M6.6 7l.9 12.2c.1 1 .9 1.6 1.8 1.6h5.4c.9 0 1.7-.6 1.8-1.6L17.4 7" />
+      <Path d="M10.2 10.8v6M13.8 10.8v6" />
+    </Svg>
+  );
+}

@@ -73,6 +73,8 @@ export type Parametres = {
   /** Garder l'écran allumé tant que l'écran d'énigme est affiché. */
   ecranAllume: boolean;
   onChangerEcranAllume: (allume: boolean) => void;
+  /** Efface les données du téléphone ; rejette si l'effacement échoue. */
+  onToutEffacer: () => Promise<void>;
 };
 
 type Props = {
@@ -298,6 +300,7 @@ export function EcranEnigme({
               onChangerMode={parametres.onChangerMode}
               ecranAllume={parametres.ecranAllume}
               onChangerEcranAllume={parametres.onChangerEcranAllume}
+              onToutEffacer={parametres.onToutEffacer}
               onFermer={() => setParametresOuverts(false)}
               onFermee={() => {
                 // Le focus du lecteur d'écran revient sur l'engrenage.

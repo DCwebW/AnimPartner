@@ -36,6 +36,11 @@ function abonner(ecouteur: () => void) {
   };
 }
 
+/** Après l'effacement des données : tous âges, sans toucher au stockage. */
+export function remettreAgeGroupeParDefaut() {
+  publier({ age: null, charge: true });
+}
+
 /** Pour les tests : revient à l'état initial, avant toute lecture. */
 export function reinitialiserAgeGroupe() {
   etat = { age: null, charge: false };
