@@ -57,6 +57,11 @@ function abonner(ecouteur: () => void) {
   };
 }
 
+/** Après l'effacement des données : plus de prénom, et la question ne revient qu'à l'ouverture suivante. */
+export function remettrePrenomParDefaut() {
+  publier({ prenom: null, charge: true, passe: true });
+}
+
 /** Pour les tests : revient à l'état initial, avant toute lecture. */
 export function reinitialiserPrenom() {
   etat = { prenom: null, charge: false, passe: false };

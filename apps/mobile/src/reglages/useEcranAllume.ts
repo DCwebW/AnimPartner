@@ -36,6 +36,11 @@ function abonner(ecouteur: () => void) {
   };
 }
 
+/** Après l'effacement des données : écran en veille normale, sans toucher au stockage. */
+export function remettreEcranAllumeParDefaut() {
+  publier({ allume: false, charge: true });
+}
+
 /** Pour les tests : revient à l'état initial, avant toute lecture. */
 export function reinitialiserEcranAllume() {
   etat = { allume: false, charge: false };

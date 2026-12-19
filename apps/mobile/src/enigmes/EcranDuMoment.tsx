@@ -1,6 +1,7 @@
 import type { CleTheme } from '@animpartner/shared';
 import { useWindowDimensions } from 'react-native';
 
+import { toutEffacer } from '@/reglages/effacement';
 import { useAgeGroupe } from '@/reglages/useAgeGroupe';
 import { useEcranAllume } from '@/reglages/useEcranAllume';
 import { useModeTheme } from '@/reglages/useModeTheme';
@@ -43,6 +44,7 @@ export function EcranDuMoment({ force, maintenant }: Props) {
         onChangerMode: changerMode,
         ecranAllume,
         onChangerEcranAllume: changerEcranAllume,
+        onToutEffacer: toutEffacer,
       }}
     />
   );
