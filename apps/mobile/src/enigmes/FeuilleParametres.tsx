@@ -34,16 +34,19 @@ import { POLICES } from '@/theme/polices';
 import { BoutonPrincipal, BoutonSecondaire } from './Boutons';
 import { ChoixTheme } from './ChoixTheme';
 import { FeuilleModale } from './FeuilleModale';
-import { IconeChevron, IconeCorbeille, IconeFermer, IconeTelephone } from './icones';
+import { IconeChevron, IconeCorbeille, IconeFermer, IconeInfo, IconeTelephone } from './icones';
 import { Interrupteur } from './Interrupteur';
 import { Papier } from './Papier';
+import { VoletAPropos } from './VoletAPropos';
 
 const DUREE_GLISSEMENT_MS = 340;
 const DUREE_FONDU_MS = 160;
 /** Part de la hauteur de la fenêtre que prend le volet Thème. */
 const PART_VOLET_THEME = 0.78;
+/** Hauteur du volet « À propos » avant sa mesure. */
+const HAUTEUR_APROPOS_ESTIMEE = 372;
 
-type Volet = 'parametres' | 'theme';
+type Volet = 'parametres' | 'theme' | 'apropos';
 
 type Props = {
   /** Palette du thème affiché. */
@@ -94,9 +97,12 @@ export function FeuilleParametres({
   const [echecEffacement, setEchecEffacement] = useState(false);
   const [largeur, setLargeur] = useState(0);
   const [hauteurParametres, setHauteurParametres] = useState(0);
+  const [hauteurAPropos, setHauteurAPropos] = useState(HAUTEUR_APROPOS_ESTIMEE);
   const progression = useSharedValue(0);
+  const progressionAPropos = useSharedValue(0);
   const titreParametres = useRef<ComponentRef<typeof Text>>(null);
   const titreTheme = useRef<ComponentRef<typeof Text>>(null);
+  const titreAPropos = useRef<ComponentRef<typeof Text>>(null);
 
   const hauteurTheme = Math.round(hauteurFenetre * PART_VOLET_THEME - insets.top);
 
@@ -108,6 +114,7 @@ export function FeuilleParametres({
     setVolet('parametres');
     setEnTransition(false);
     progression.set(0);
+    progressionAPropos.set(0);
     setSaisie(prenom ?? '');
     setChoix(idDuMode(mode));
     setConfirmer(false);
@@ -148,7 +155,7 @@ export function FeuilleParametres({
 
   const finTransition = (vers: Volet) => {
     setEnTransition(false);
-    focaliser(vers === 'theme' ? titreTheme : titreParametres);
+    focaliser(vers === 'theme' ? titreTheme : vers === 'apropos' ? titreAPropos : titreParametres);
   };
 
   const aller = (vers: Volet) => {
@@ -158,20 +165,23 @@ export function FeuilleParametres({
       // La sélection repart du mode appliqué à chaque ouverture du volet.
       setChoix(idDuMode(mode));
     }
+    if (vers === 'apropos') enregistrerPrenom();
     setVolet(vers);
     setEnTransition(true);
-    progression.set(
+    const duree = reduit ? DUREE_FONDU_MS : DUREE_GLISSEMENT_MS;
+    const minuterie = (cible: number, fin?: boolean) =>
       withTiming(
-        vers === 'theme' ? 1 : 0,
-        {
-          duration: reduit ? DUREE_FONDU_MS : DUREE_GLISSEMENT_MS,
-          easing: Easing.inOut(Easing.cubic),
-        },
-        (fini) => {
-          if (fini) runOnJS(finTransition)(vers);
-        },
-      ),
-    );
+        cible,
+        { duration: duree, easing: Easing.inOut(Easing.cubic) },
+        fin
+          ? (fini) => {
+              if (fini) runOnJS(finTransition)(vers);
+            }
+          : undefined,
+      );
+    // Un seul volet à la fois s'écarte du volet Paramètres ; l'autre reste à 0.
+    progression.set(minuterie(vers === 'theme' ? 1 : 0, vers !== 'apropos'));
+    progressionAPropos.set(minuterie(vers === 'apropos' ? 1 : 0, vers === 'apropos'));
   };
 
   const appliquer = () => {
@@ -184,22 +194,37 @@ export function FeuilleParametres({
   // réduction des animations, un fondu remplace le glissement.
   const styleParametres = useAnimatedStyle(() =>
     reduit
-      ? { opacity: 1 - progression.get() }
-      : { transform: [{ translateX: progression.get() * largeur }] },
+      ? { opacity: 1 - Math.max(progression.get(), progressionAPropos.get()) }
+      : {
+          transform: [
+            { translateX: Math.max(progression.get(), progressionAPropos.get()) * largeur },
+          ],
+        },
   );
   const styleTheme = useAnimatedStyle(() =>
     reduit
       ? { opacity: progression.get() }
       : { transform: [{ translateX: (progression.get() - 1) * largeur }] },
   );
+  const styleAPropos = useAnimatedStyle(() =>
+    reduit
+      ? { opacity: progressionAPropos.get() }
+      : { transform: [{ translateX: (progressionAPropos.get() - 1) * largeur }] },
+  );
   const styleHauteur = useAnimatedStyle(() =>
     hauteurParametres > 0
-      ? { height: hauteurParametres + progression.get() * (hauteurTheme - hauteurParametres) }
+      ? {
+          height:
+            hauteurParametres +
+            progression.get() * (hauteurTheme - hauteurParametres) +
+            progressionAPropos.get() * (hauteurAPropos - hauteurParametres),
+        }
       : {},
   );
 
   const cacheParametres = volet !== 'parametres';
   const cacheTheme = volet !== 'theme';
+  const cacheAPropos = volet !== 'apropos';
 
   return (
     <FeuilleModale
@@ -210,7 +235,7 @@ export function FeuilleParametres({
       onFermee={onFermee}
       libelleVoile="Fermer les paramètres"
       refFocus={titreParametres}
-      surRetourAndroid={() => (volet === 'theme' ? aller('parametres') : fermer())}
+      surRetourAndroid={() => (volet !== 'parametres' ? aller('parametres') : fermer())}
     >
       <Animated.View
         style={[styles.volets, styleHauteur]}
@@ -253,6 +278,7 @@ export function FeuilleParametres({
             onToutEffacer={toutEffacer}
             onFermer={fermer}
             onThemes={() => aller('theme')}
+            onAPropos={() => aller('apropos')}
           />
         </Animated.View>
 
@@ -272,6 +298,19 @@ export function FeuilleParametres({
             onAppliquer={appliquer}
             onRetour={() => aller('parametres')}
           />
+        </Animated.View>
+
+        <Animated.View
+          style={[styles.volet, styleAPropos, cacheAPropos && !enTransition ? styles.absent : null]}
+          accessibilityElementsHidden={cacheAPropos}
+          importantForAccessibility={cacheAPropos ? 'no-hide-descendants' : 'auto'}
+          pointerEvents={cacheAPropos ? 'none' : 'auto'}
+          onLayout={(e) => {
+            const h = e.nativeEvent.layout.height;
+            if (h > 0) setHauteurAPropos(h);
+          }}
+        >
+          <VoletAPropos palette={p} titre={titreAPropos} onRetour={() => aller('parametres')} />
         </Animated.View>
       </Animated.View>
     </FeuilleModale>
@@ -301,6 +340,7 @@ function VoletParametres({
   onToutEffacer,
   onFermer,
   onThemes,
+  onAPropos,
 }: {
   palette: Palette;
   titre: RefObject<ComponentRef<typeof Text> | null>;
@@ -317,6 +357,7 @@ function VoletParametres({
   onToutEffacer: () => void;
   onFermer: () => void;
   onThemes: () => void;
+  onAPropos: () => void;
 }) {
   const texteConfirmation = useRef<ComponentRef<typeof Text>>(null);
 
@@ -465,6 +506,39 @@ function VoletParametres({
               bord: p.engrenage_bord,
             }}
           />
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="À propos"
+          accessibilityHint="Version, catalogue, crédits"
+          onPress={onAPropos}
+          style={({ pressed }) => [
+            styles.rangee,
+            {
+              minHeight: 60,
+              backgroundColor: p.feuille,
+              borderColor: p.engrenage_bord,
+              boxShadow: `1px 1.5px 0px ${p.ombre_bouton}`,
+              opacity: pressed ? 0.8 : 1,
+              borderTopLeftRadius: 21,
+              borderTopRightRadius: 25,
+              borderBottomRightRadius: 22,
+              borderBottomLeftRadius: 26,
+            },
+          ]}
+        >
+          <Papier palette={p} />
+          <View style={styles.iconeRangee}>
+            <IconeInfo taille={26} couleur={p.recto_accent} />
+          </View>
+          <View style={styles.textesRangee}>
+            <Text style={[styles.titreRangee, { color: p.encre }]}>À propos</Text>
+            <Text style={[styles.sousTitreRangee, { color: p.encre2 }]}>
+              Version, catalogue, crédits
+            </Text>
+          </View>
+          <IconeChevron taille={22} couleur={p.lien} />
         </Pressable>
       </View>
 

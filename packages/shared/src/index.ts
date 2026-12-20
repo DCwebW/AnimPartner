@@ -41,6 +41,7 @@ export {
   libelleVoirEnigmes,
   type AgeGroupe,
 } from './enigmes/filtrage';
+export { compterEnigmes, libelleCatalogue } from './enigmes/apropos';
 export { AGE_COUVERT_MAX, AGE_COUVERT_MIN } from './enigmes/controles';
 export {
   COULEURS_JEUX,
