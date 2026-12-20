@@ -13,8 +13,15 @@ describe('compte des énigmes', () => {
     const liste = [base, { ...base, id: 'x', statut: 'draft' as const }];
     expect(compterEnigmes(liste)).toBe(1);
   });
-  it('compte tout le catalogue embarqué', () => {
-    expect(compterEnigmes(CATALOGUE)).toBe(CATALOGUE.filter((e) => e.statut === 'validee').length);
-    expect(compterEnigmes(CATALOGUE)).toBeGreaterThan(0);
+  it('donne une valeur fixe sur un petit jeu de données', () => {
+    const base = CATALOGUE[0]!;
+    const liste = [
+      { ...base, id: 'a', statut: 'validee' as const },
+      { ...base, id: 'b', statut: 'validee' as const },
+      { ...base, id: 'c', statut: 'validee' as const },
+      { ...base, id: 'd', statut: 'draft' as const },
+    ];
+    expect(compterEnigmes(liste)).toBe(3);
+    expect(compterEnigmes([])).toBe(0);
   });
 });
