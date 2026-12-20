@@ -240,3 +240,25 @@ export function IconeCorbeille({ taille, couleur }: Props) {
     </Svg>
   );
 }
+
+/** Un rond avec un « i » : à propos de l'application. */
+export function IconeInfo({ taille, couleur }: Props) {
+  return (
+    <Svg
+      width={taille}
+      height={taille}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={couleur}
+      strokeWidth={1.9}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Path d="M12 3.2c5 .1 8.9 3.9 8.8 8.9-.1 4.9-4 8.7-8.9 8.7-4.9 0-8.8-4-8.7-8.9.1-4.9 3.9-8.8 8.8-8.7z" />
+      <Path d="M12 11v5.6" />
+      <Circle cx={12} cy={7.8} r={0.9} fill={couleur} stroke="none" />
+    </Svg>
+  );
+}
