@@ -12,6 +12,7 @@ const THEMES: CleTheme[] = [
   'jourAn',
   'epiphanie',
   'chandeleur',
+  'carnaval',
 ];
 const COULEUR = /^(#[0-9A-F]{6}|rgba\(\d{1,3}, \d{1,3}, \d{1,3}, (0|1|0?\.\d+)\))$/;
 
@@ -77,6 +78,17 @@ describe('palettes', () => {
     );
     for (const cle of CLES_PALETTE)
       expect({ cle, v: PALETTES.chandeleur[cle] }).toEqual({ cle, v: json[cle] });
+  });
+
+  it('reprend palette.json de la proposition 05-carnaval', () => {
+    const json = JSON.parse(
+      readFileSync(
+        join(__dirname, '../../../../design/propositions/05-carnaval/palette.json'),
+        'utf8',
+      ),
+    );
+    for (const cle of CLES_PALETTE)
+      expect({ cle, v: PALETTES.carnaval[cle] }).toEqual({ cle, v: json[cle] });
   });
 
   it('reprend les valeurs clés du thème beau temps', () => {

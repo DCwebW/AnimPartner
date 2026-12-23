@@ -5,10 +5,27 @@
 // Fichier généré une fois depuis THEMES ; les valeurs se corrigent dans le design.
 
 export type CleTheme =
-  'beauTemps' | 'nuit' | 'hiver' | 'automne' | 'noel' | 'jourAn' | 'epiphanie' | 'chandeleur';
+  | 'beauTemps'
+  | 'nuit'
+  | 'hiver'
+  | 'automne'
+  | 'noel'
+  | 'jourAn'
+  | 'epiphanie'
+  | 'chandeleur'
+  | 'carnaval';
 
 export type Palette = {
-  key: 'Vent' | 'Nuit' | 'Hiver' | 'Automne' | 'Noel' | 'JourAn' | 'Epiphanie' | 'Chandeleur';
+  key:
+    | 'Vent'
+    | 'Nuit'
+    | 'Hiver'
+    | 'Automne'
+    | 'Noel'
+    | 'JourAn'
+    | 'Epiphanie'
+    | 'Chandeleur'
+    | 'Carnaval';
   engrenage_fond: string;
   engrenage_bord: string;
   fond_scene: string;
@@ -377,6 +394,47 @@ export const PALETTES: Record<CleTheme, Palette> = {
     bord_bouton: 'rgba(74, 63, 54, 0.4)',
     ombre_bouton: 'rgba(74, 63, 54, 0.18)',
     lien: '#7A3208',
+  },
+  carnaval: {
+    key: 'Carnaval',
+    engrenage_fond: '#FFFFFF',
+    engrenage_bord: 'rgba(74, 63, 54, 0.4)',
+    fond_scene: '#F6CFE2',
+    salut: 'Bonjour',
+    icone: 'eclaircie',
+    icone_c: '#A3174F',
+    feuille: '#FFF7E3',
+    hach1: '#A3174F',
+    op1: 0.08,
+    hach2: '#3D2A6B',
+    op2: 0.06,
+    ombre: 'rgba(35, 32, 30, 0.18)',
+    encre: '#23201E',
+    encre2: '#5A4A5E',
+    poignee: 'rgba(74, 63, 54, 0.3)',
+    trait: '#4A3F36',
+    trait_op: 0.55,
+    ficelle: '#A3174F',
+    oeillet: '#C9A227',
+    recto: '#FFFFFF',
+    recto_hach: '#E8A6C4',
+    recto_hach_op: 0.2,
+    recto_tirets: '#A3174F',
+    recto_accent: '#A3174F',
+    puce_fond: '#FADCE8',
+    puce_texte: '#7A0F38',
+    verso: '#3D2A6B',
+    verso_hach: '#2A1B4E',
+    verso_hach_op: 0.45,
+    verso_tirets: '#FFFFFF',
+    verso_texte: '#FFFFFF',
+    verso_kicker: '#FFD97A',
+    verso_expl: '#ECE6FA',
+    bouton: '#A3174F',
+    bouton_texte: '#FFFFFF',
+    bord_bouton: 'rgba(74, 63, 54, 0.4)',
+    ombre_bouton: 'rgba(74, 63, 54, 0.18)',
+    lien: '#7A0F38',
   },
 };
 

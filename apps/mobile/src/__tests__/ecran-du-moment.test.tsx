@@ -90,7 +90,8 @@ describe('couleurs par thème', () => {
     ['noel', new Date(2026, 11, 15, 12)],
     ['jourAn', new Date(2026, 11, 31, 12)],
     ['epiphanie', new Date(2027, 0, 6, 12)],
-    ['chandeleur', new Date(2027, 1, 2, 12)],
+    ['chandeleur', new Date(2027, 0, 30, 12)],
+    ['carnaval', new Date(2027, 1, 5, 12)],
   ] as const)('%s : le titre prend l’encre de la palette', async (cle, date) => {
     await render(<EcranDuMoment maintenant={() => date} />, { wrapper: GestureHandlerRootView });
     expect(screen.getByRole('header')).toHaveStyle({ color: PALETTES[cle].encre });
@@ -119,6 +120,7 @@ describe('table des thèmes', () => {
       'jourAn',
       'epiphanie',
       'chandeleur',
+      'carnaval',
     ] as const) {
       expect(paletteDe(cle)).toBe(PALETTES[cle]);
       expect(bandeauDe(cle, 390)).toBeTruthy();
