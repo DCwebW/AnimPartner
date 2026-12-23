@@ -11,6 +11,7 @@ describe('optionsTheme', () => {
       'jourAn',
       'epiphanie',
       'chandeleur',
+      'carnaval',
       'nuit',
       'beauTemps',
       'hiver',

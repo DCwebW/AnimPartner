@@ -155,6 +155,9 @@ describe('prénom', () => {
 });
 
 describe('volet Thème', () => {
+  // La liste montre un bandeau animé par thème : chaque thème ajouté alourdit le rendu, surtout sur le runner de la CI.
+  jest.setTimeout(30000);
+
   it('s’ouvre par « Changer de thème » et la flèche ramène aux paramètres', async () => {
     await rendre();
     await ouvrirFeuille();

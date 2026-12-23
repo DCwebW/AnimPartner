@@ -1,4 +1,9 @@
-import { salutationDuMoment, themeDuMoment } from '../themes/themeDuMoment';
+import {
+  datePaques,
+  dateMardiGras,
+  salutationDuMoment,
+  themeDuMoment,
+} from '../themes/themeDuMoment';
 
 const d = (mois: number, jour: number, h = 12, min = 0) => new Date(2026, mois - 1, jour, h, min);
 
@@ -126,5 +131,57 @@ describe('Chandeleur', () => {
   it('ne change pas la salutation', () => {
     expect(salutationDuMoment(d(2, 2, 12))).toBe('Bonjour');
     expect(salutationDuMoment(d(2, 2, 22))).toBe('Bonsoir');
+  });
+});
+
+describe('Mardi gras', () => {
+  it('calcule Pâques', () => {
+    expect(datePaques(2027)).toEqual(new Date(2027, 2, 28));
+    expect(datePaques(2028)).toEqual(new Date(2028, 3, 16));
+    expect(datePaques(2026)).toEqual(new Date(2026, 3, 5));
+  });
+
+  it('calcule Mardi gras : Pâques − 47 jours', () => {
+    expect(dateMardiGras(2027)).toEqual(new Date(2027, 1, 9));
+    expect(dateMardiGras(2028)).toEqual(new Date(2028, 1, 29));
+    expect(dateMardiGras(2026)).toEqual(new Date(2026, 1, 17));
+  });
+});
+
+describe('Carnaval', () => {
+  const j = (a: number, m: number, jour: number, h = 12, min = 0) =>
+    new Date(a, m - 1, jour, h, min);
+
+  it('2027 : du 2 au 9 février inclus, en journée', () => {
+    expect(themeDuMoment(j(2027, 2, 1))).toBe('chandeleur'); // la Chandeleur finit où Carnaval commence
+    expect(themeDuMoment(j(2027, 2, 2))).toBe('carnaval');
+    expect(themeDuMoment(j(2027, 2, 5))).toBe('carnaval');
+    expect(themeDuMoment(j(2027, 2, 9, 19, 59))).toBe('carnaval');
+    expect(themeDuMoment(j(2027, 2, 10))).toBe('hiver');
+  });
+
+  it('2028 : du 22 au 29 février, passe devant la saison', () => {
+    expect(themeDuMoment(j(2028, 2, 21))).toBe('hiver');
+    expect(themeDuMoment(j(2028, 2, 22))).toBe('carnaval');
+    expect(themeDuMoment(j(2028, 2, 29))).toBe('carnaval');
+    expect(themeDuMoment(j(2028, 3, 1))).toBe('beauTemps');
+  });
+
+  it('la Chandeleur garde le 2 et le 3 février quand Mardi gras est plus tard', () => {
+    // 2026 : Mardi gras le 17 février, période du 10 au 17.
+    expect(themeDuMoment(j(2026, 2, 3))).toBe('chandeleur');
+    expect(themeDuMoment(j(2026, 2, 9))).toBe('hiver');
+    expect(themeDuMoment(j(2026, 2, 10))).toBe('carnaval');
+  });
+
+  it('cède à la nuit : la nuit garde son bandeau', () => {
+    expect(themeDuMoment(j(2027, 2, 5, 22))).toBe('nuit');
+    expect(themeDuMoment(j(2027, 2, 5, 6, 59))).toBe('nuit');
+    expect(themeDuMoment(j(2027, 2, 5, 7))).toBe('carnaval');
+  });
+
+  it('ne change pas la salutation', () => {
+    expect(salutationDuMoment(j(2027, 2, 5, 12))).toBe('Bonjour');
+    expect(salutationDuMoment(j(2027, 2, 5, 22))).toBe('Bonsoir');
   });
 });

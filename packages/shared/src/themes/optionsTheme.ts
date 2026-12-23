@@ -11,6 +11,7 @@ export const NOMS_THEMES: Record<CleTheme, string> = {
   jourAn: 'Jour de l’an',
   epiphanie: 'Épiphanie',
   chandeleur: 'Chandeleur',
+  carnaval: 'Carnaval',
 };
 
 export const NOM_AUTOMATIQUE = 'Automatique';

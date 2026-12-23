@@ -18,6 +18,7 @@ describe.each([
   ['Jour de l’an', PALETTES.jourAn],
   ['Épiphanie', PALETTES.epiphanie],
   ['Chandeleur', PALETTES.chandeleur],
+  ['Carnaval', PALETTES.carnaval],
 ])('contrastes du thème %s (4,5:1 au moins)', (_theme, p) => {
   it.each([
     ['encre / recto', p.encre, p.recto],
