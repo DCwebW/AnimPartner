@@ -57,6 +57,20 @@ describe('engrenage', () => {
     expect(screen.getByRole('button', { name: 'Voir la réponse' })).toBeOnTheScreen();
   });
 
+  it('ne monte aucune vignette de thème tant que le volet Thème n’est pas demandé', async () => {
+    await rendre();
+    await ouvrirFeuille();
+    const carnaval = () =>
+      screen.queryAllByTestId('bandeau-carnaval', { includeHiddenElements: true });
+    expect(carnaval()).toHaveLength(0);
+    await fireEvent.press(screen.getByRole('button', { name: /^Changer de thème/ }));
+    await avancer();
+    expect(carnaval()).toHaveLength(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Retour aux paramètres' }));
+    await avancer();
+    expect(carnaval()).toHaveLength(0);
+  });
+
   it('existe aussi au verso', async () => {
     await rendre();
     await fireEvent.press(screen.getByRole('button', { name: 'Voir la réponse' }));

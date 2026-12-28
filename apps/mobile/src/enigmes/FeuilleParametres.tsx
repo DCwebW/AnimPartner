@@ -91,6 +91,8 @@ export function FeuilleParametres({
   const reduit = useReducedMotion();
   const [volet, setVolet] = useState<Volet>('parametres');
   const [enTransition, setEnTransition] = useState(false);
+  // Le volet Thème dessine un bandeau animé par thème : il n'est monté que lorsqu'on l'appelle.
+  const [themeMonte, setThemeMonte] = useState(false);
   const [saisie, setSaisie] = useState(prenom ?? '');
   const [choix, setChoix] = useState(() => idDuMode(mode));
   const [confirmer, setConfirmer] = useState(false);
@@ -113,6 +115,7 @@ export function FeuilleParametres({
     if (!ouvert) return;
     setVolet('parametres');
     setEnTransition(false);
+    setThemeMonte(false);
     progression.set(0);
     progressionAPropos.set(0);
     setSaisie(prenom ?? '');
@@ -155,6 +158,7 @@ export function FeuilleParametres({
 
   const finTransition = (vers: Volet) => {
     setEnTransition(false);
+    if (vers !== 'theme') setThemeMonte(false);
     focaliser(vers === 'theme' ? titreTheme : vers === 'apropos' ? titreAPropos : titreParametres);
   };
 
@@ -164,6 +168,7 @@ export function FeuilleParametres({
       enregistrerPrenom();
       // La sélection repart du mode appliqué à chaque ouverture du volet.
       setChoix(idDuMode(mode));
+      setThemeMonte(true);
     }
     if (vers === 'apropos') enregistrerPrenom();
     setVolet(vers);
@@ -288,16 +293,18 @@ export function FeuilleParametres({
           importantForAccessibility={cacheTheme ? 'no-hide-descendants' : 'auto'}
           pointerEvents={cacheTheme ? 'none' : 'auto'}
         >
-          <ChoixTheme
-            palette={p}
-            titre={titreTheme}
-            mode={mode}
-            choix={choix}
-            hauteur={hauteurTheme}
-            onChoisir={setChoix}
-            onAppliquer={appliquer}
-            onRetour={() => aller('parametres')}
-          />
+          {themeMonte ? (
+            <ChoixTheme
+              palette={p}
+              titre={titreTheme}
+              mode={mode}
+              choix={choix}
+              hauteur={hauteurTheme}
+              onChoisir={setChoix}
+              onAppliquer={appliquer}
+              onRetour={() => aller('parametres')}
+            />
+          ) : null}
         </Animated.View>
 
         <Animated.View
