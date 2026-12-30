@@ -42,12 +42,22 @@ export function estCarnaval(date: Date): boolean {
   return jour >= debut && jour <= fin;
 }
 
+/** Vrai du samedi qui précède Pâques au lundi de Pâques inclus. */
+export function estPaques(date: Date): boolean {
+  const jour = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const paques = datePaques(date.getFullYear());
+  const debut = new Date(paques.getFullYear(), paques.getMonth(), paques.getDate() - 1);
+  const fin = new Date(paques.getFullYear(), paques.getMonth(), paques.getDate() + 1);
+  return jour >= debut && jour <= fin;
+}
+
 /** Thème à afficher pour une date locale : la nuit prime, puis une fête dans sa période, puis la saison. */
 export function themeDuMoment(date: Date): CleTheme {
   if (estNuit(date)) return 'nuit';
   const mois = date.getMonth() + 1;
   if (mois === 12 && date.getDate() <= 26) return 'noel';
   if (estCarnaval(date)) return 'carnaval';
+  if (estPaques(date)) return 'paques';
   if ((mois === 12 && date.getDate() >= 27) || (mois === 1 && date.getDate() <= 3)) return 'jourAn';
   if (mois === 1 && date.getDate() <= 12) return 'epiphanie';
   if ((mois === 1 && date.getDate() >= 28) || (mois === 2 && date.getDate() <= 3))

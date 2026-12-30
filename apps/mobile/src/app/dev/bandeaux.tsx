@@ -9,10 +9,11 @@ import { BandeauHiver } from '@/bandeaux/BandeauHiver';
 import { BandeauJourAn } from '@/bandeaux/BandeauJourAn';
 import { BandeauNoel } from '@/bandeaux/BandeauNoel';
 import { BandeauNuit } from '@/bandeaux/BandeauNuit';
+import { BandeauPaques } from '@/bandeaux/BandeauPaques';
 import { BandeauVent } from '@/bandeaux/BandeauVent';
 import { POLICES } from '@/theme/polices';
 
-// Route de développement : les neuf bandeaux l'un sous l'autre, pour la recette.
+// Route de développement : les dix bandeaux l'un sous l'autre, pour la recette.
 export default function DevBandeaux() {
   const { width } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
@@ -37,6 +38,8 @@ export default function DevBandeaux() {
       <BandeauChandeleur largeur={width} />
       <Text style={styles.titre}>Carnaval</Text>
       <BandeauCarnaval largeur={width} />
+      <Text style={styles.titre}>Pâques</Text>
+      <BandeauPaques largeur={width} />
     </ScrollView>
   );
 }
