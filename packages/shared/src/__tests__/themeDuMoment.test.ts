@@ -1,6 +1,7 @@
 import {
   datePaques,
   dateMardiGras,
+  estPaques,
   salutationDuMoment,
   themeDuMoment,
 } from '../themes/themeDuMoment';
@@ -145,6 +146,44 @@ describe('Mardi gras', () => {
     expect(dateMardiGras(2027)).toEqual(new Date(2027, 1, 9));
     expect(dateMardiGras(2028)).toEqual(new Date(2028, 1, 29));
     expect(dateMardiGras(2026)).toEqual(new Date(2026, 1, 17));
+  });
+});
+
+describe('Pâques', () => {
+  const j = (a: number, m: number, jour: number, h = 12, min = 0) =>
+    new Date(a, m - 1, jour, h, min);
+
+  it('2027 : du samedi 27 au lundi 29 mars inclus, en journée', () => {
+    expect(themeDuMoment(j(2027, 3, 26))).toBe('beauTemps'); // vendredi : la saison
+    expect(themeDuMoment(j(2027, 3, 27))).toBe('paques'); // samedi
+    expect(themeDuMoment(j(2027, 3, 28))).toBe('paques'); // dimanche de Pâques
+    expect(themeDuMoment(j(2027, 3, 29, 19, 59))).toBe('paques'); // lundi de Pâques
+    expect(themeDuMoment(j(2027, 3, 30))).toBe('beauTemps'); // mardi
+  });
+
+  it('2028 : du 15 au 17 avril, Pâques le 16', () => {
+    expect(themeDuMoment(j(2028, 4, 14))).toBe('beauTemps');
+    expect(themeDuMoment(j(2028, 4, 15))).toBe('paques');
+    expect(themeDuMoment(j(2028, 4, 17))).toBe('paques');
+    expect(themeDuMoment(j(2028, 4, 18))).toBe('beauTemps');
+  });
+
+  it('cède à la nuit : la nuit garde son bandeau', () => {
+    expect(themeDuMoment(j(2027, 3, 28, 22))).toBe('nuit');
+    expect(themeDuMoment(j(2027, 3, 28, 6, 59))).toBe('nuit');
+    expect(themeDuMoment(j(2027, 3, 28, 7))).toBe('paques');
+  });
+
+  it('estPaques : trois jours, à toute heure', () => {
+    expect(estPaques(j(2027, 3, 27, 0, 0))).toBe(true);
+    expect(estPaques(j(2027, 3, 29, 23, 59))).toBe(true);
+    expect(estPaques(j(2027, 3, 26, 23, 59))).toBe(false);
+    expect(estPaques(j(2027, 3, 30, 0, 0))).toBe(false);
+  });
+
+  it('ne change pas la salutation', () => {
+    expect(salutationDuMoment(j(2027, 3, 28, 12))).toBe('Bonjour');
+    expect(salutationDuMoment(j(2027, 3, 28, 22))).toBe('Bonsoir');
   });
 });
 

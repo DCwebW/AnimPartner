@@ -13,6 +13,7 @@ const CLES: readonly string[] = [
   'epiphanie',
   'chandeleur',
   'carnaval',
+  'paques',
 ] satisfies CleTheme[];
 
 // Route de développement : /dev/accueil?theme=nuit force le thème du choix de jeu pour la

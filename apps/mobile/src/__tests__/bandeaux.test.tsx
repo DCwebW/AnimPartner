@@ -9,6 +9,7 @@ import { BandeauHiver } from '@/bandeaux/BandeauHiver';
 import { BandeauJourAn } from '@/bandeaux/BandeauJourAn';
 import { BandeauNoel } from '@/bandeaux/BandeauNoel';
 import { BandeauNuit } from '@/bandeaux/BandeauNuit';
+import { BandeauPaques } from '@/bandeaux/BandeauPaques';
 import { BandeauVent } from '@/bandeaux/BandeauVent';
 
 const BANDEAUX: [string, string, ComponentType<{ largeur: number }>][] = [
@@ -21,6 +22,7 @@ const BANDEAUX: [string, string, ComponentType<{ largeur: number }>][] = [
   ['Épiphanie', 'bandeau-epiphanie', BandeauEpiphanie],
   ['Chandeleur', 'bandeau-chandeleur', BandeauChandeleur],
   ['Carnaval', 'bandeau-carnaval', BandeauCarnaval],
+  ['Pâques', 'bandeau-paques', BandeauPaques],
 ];
 
 describe.each(BANDEAUX)('bandeau %s', (_nom, testID, Bandeau) => {

@@ -13,7 +13,8 @@ export type CleTheme =
   | 'jourAn'
   | 'epiphanie'
   | 'chandeleur'
-  | 'carnaval';
+  | 'carnaval'
+  | 'paques';
 
 export type Palette = {
   key:
@@ -25,7 +26,8 @@ export type Palette = {
     | 'JourAn'
     | 'Epiphanie'
     | 'Chandeleur'
-    | 'Carnaval';
+    | 'Carnaval'
+    | 'Paques';
   engrenage_fond: string;
   engrenage_bord: string;
   fond_scene: string;
@@ -435,6 +437,47 @@ export const PALETTES: Record<CleTheme, Palette> = {
     bord_bouton: 'rgba(74, 63, 54, 0.4)',
     ombre_bouton: 'rgba(74, 63, 54, 0.18)',
     lien: '#7A0F38',
+  },
+  paques: {
+    key: 'Paques',
+    engrenage_fond: '#FFFFFF',
+    engrenage_bord: 'rgba(74, 63, 54, 0.4)',
+    fond_scene: '#FDF0B5',
+    salut: 'Bonjour',
+    icone: 'eclaircie',
+    icone_c: '#1B6E7E',
+    feuille: '#FFFBEA',
+    hach1: '#1B6E7E',
+    op1: 0.08,
+    hach2: '#1E4F5C',
+    op2: 0.06,
+    ombre: 'rgba(35, 32, 30, 0.18)',
+    encre: '#23201E',
+    encre2: '#4A5A5E',
+    poignee: 'rgba(74, 63, 54, 0.3)',
+    trait: '#4A3F36',
+    trait_op: 0.55,
+    ficelle: '#1B6E7E',
+    oeillet: '#C9A227',
+    recto: '#FFFFFF',
+    recto_hach: '#A9D6DB',
+    recto_hach_op: 0.2,
+    recto_tirets: '#1B6E7E',
+    recto_accent: '#1B6E7E',
+    puce_fond: '#D9F0F2',
+    puce_texte: '#0F4C58',
+    verso: '#1E4F5C',
+    verso_hach: '#153A45',
+    verso_hach_op: 0.45,
+    verso_tirets: '#FFFFFF',
+    verso_texte: '#FFFFFF',
+    verso_kicker: '#FFD97A',
+    verso_expl: '#E3F1F3',
+    bouton: '#1B6E7E',
+    bouton_texte: '#FFFFFF',
+    bord_bouton: 'rgba(74, 63, 54, 0.4)',
+    ombre_bouton: 'rgba(74, 63, 54, 0.18)',
+    lien: '#0F4C58',
   },
 };
 
