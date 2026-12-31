@@ -24,6 +24,6 @@ name: Changer de thème
 - tapOn: 'Nuit'
 - tapOn: 'Appliquer'
 - extendedWaitUntil:
-    visible: 'Changer de thème. Actuel : Nuit'
+    visible: 'Changer de thème. Actuel.*Nuit'
     timeout: 10000
 - takeScreenshot: 07-theme-nuit

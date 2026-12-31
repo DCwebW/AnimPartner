@@ -53,11 +53,12 @@ name: Énigmes
 
 # Filtre par âge.
 - tapOn: 'Filtrer par âge, tous âges'
-- tapOn: '6 ans'
+# Espace insécable dans le libellé, d'où le point.
+- tapOn: '6.ans'
 - takeScreenshot: 04-filtre-age
 - tapOn: 'Voir [0-9]+ énigmes?'
 - extendedWaitUntil:
-    visible: 'Filtrer par âge, plus jeune.*6 ans'
+    visible: 'Filtrer par âge, plus jeune.*6.ans'
     timeout: 10000
 
 # Retour Android, puis relance : le prénom est resté sur le téléphone.

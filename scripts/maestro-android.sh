@@ -10,6 +10,13 @@ sortie="$PWD/captures/maestro"
 mkdir -p "$sortie"
 
 adb install -r "$apk" || exit 1
+
+# L'écran d'accueil de l'émulateur ne répond pas toujours au démarrage, et son message
+# « isn't responding » masque l'app. On coupe ces messages et on ferme celui déjà affiché.
+# Si c'est l'app qui se bloque ou se ferme, le parcours échoue et le journal le dit.
+adb shell settings put global hide_error_dialogs 1
+adb shell am force-stop com.google.android.apps.nexuslauncher
+
 adb logcat -G 16M
 adb logcat -c
 
@@ -28,7 +35,7 @@ node scripts/maestro-bilan.mjs "$sortie/rapport.xml" >"$sortie/bilan.md"
 tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}" <"$sortie/bilan.md"
 
 if [ "$code" -ne 0 ]; then
-  erreurs="$(cat "$sortie/crash.txt"; grep -E ' (E|F) (ReactNativeJS|AndroidRuntime|libc) *:| ANR in ' "$sortie/logcat.txt")"
+  erreurs="$(cat "$sortie/crash.txt"; grep -iE ' [EF] [^:]*(react|hermes|worklet|reanimated|unknown|libc|AndroidRuntime|DEBUG)[^:]*:| ANR in |has died' "$sortie/logcat.txt")"
   # Ce qui est à l'écran à la fin du dernier parcours : une app bloquée ne laisse pas de trace.
   echo "--- Fenêtre active"
   adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'
