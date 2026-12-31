@@ -5,7 +5,7 @@ name: Effacer mes données
 - runFlow: communs/ouvrir-parametres.yaml
 - tapOn: 'Effacer mes données'
 - assertVisible: 'Tout effacer'
-- takeScreenshot: ${CAPTURES}/09-effacement
+- takeScreenshot: 09-effacement
 - tapOn: 'Annuler'
 - tapOn: 'Effacer mes données'
 - tapOn: 'Tout effacer'

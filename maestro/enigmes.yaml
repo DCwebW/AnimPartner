@@ -10,20 +10,20 @@ name: Énigmes
     visible: 'Énigmes, devine qui je suis'
     timeout: 20000
 - assertVisible: '.*Camille.*'
-- takeScreenshot: ${CAPTURES}/01-accueil
+- takeScreenshot: 01-accueil
 
 - tapOn: 'Énigmes, devine qui je suis'
 - extendedWaitUntil:
     visible: 'Énigme, de .*'
     timeout: 20000
-- takeScreenshot: ${CAPTURES}/02-enigme
+- takeScreenshot: 02-enigme
 
 # Retournement : la réponse remplace l'énigme, puis une nouvelle énigme arrive au recto.
 - tapOn: 'Voir la réponse'
 - extendedWaitUntil:
     visible: 'Réponse.*'
     timeout: 10000
-- takeScreenshot: ${CAPTURES}/03-reponse
+- takeScreenshot: 03-reponse
 - tapOn: 'Une autre énigme'
 - extendedWaitUntil:
     visible: 'Énigme, de .*'
@@ -54,7 +54,7 @@ name: Énigmes
 # Filtre par âge.
 - tapOn: 'Filtrer par âge, tous âges'
 - tapOn: '6 ans'
-- takeScreenshot: ${CAPTURES}/04-filtre-age
+- takeScreenshot: 04-filtre-age
 - tapOn: 'Voir [0-9]+ énigmes?'
 - extendedWaitUntil:
     visible: 'Filtrer par âge, plus jeune.*6 ans'

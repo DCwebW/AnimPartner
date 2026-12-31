@@ -15,7 +15,7 @@ adb logcat -c
 
 # Pas de sortie immédiate en cas d'échec : le journal se récupère toujours.
 maestro test \
-  -e APP_ID="$APP_ID" -e CAPTURES="$sortie" \
+  -e APP_ID="$APP_ID" \
   --format junit --output "$sortie/rapport.xml" \
   --test-output-dir "$sortie/details" \
   maestro/

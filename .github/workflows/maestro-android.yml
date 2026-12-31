@@ -94,7 +94,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # Animations laissées actives : coupées, l'app passerait en mouvement réduit.
+      # Animations coupées, donc app en mouvement réduit : les bandeaux bougent sans fin, et
+      # Maestro attend un écran immobile avant chaque geste (plus de 10 minutes par parcours).
       - name: Parcours
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
@@ -106,7 +107,7 @@ jobs:
           profile: pixel_6
           cores: 4
           ram-size: 4096M
-          disable-animations: false
+          disable-animations: true
           script: scripts/maestro-android.sh apps/mobile/android/app/build/outputs/apk/release/app-release.apk
 
       - name: Captures et journal

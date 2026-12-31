@@ -7,7 +7,7 @@ name: À propos
 - extendedWaitUntil:
     visible: 'Tes réglages restent sur ce téléphone.*'
     timeout: 10000
-- takeScreenshot: ${CAPTURES}/08-a-propos
+- takeScreenshot: 08-a-propos
 - back
 - extendedWaitUntil:
     visible: 'Garder l.écran allumé'

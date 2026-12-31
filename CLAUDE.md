@@ -137,8 +137,8 @@ Il n'y a **pas d'émulateur en local ni dans le cloud des agents**. Sur GitHub A
 workflow « Parcours Android » construit l'APK et joue les parcours Maestro de `maestro/`
 sur un émulateur, à chaque PR qui touche l'app. En cas d'échec, la trace est dans le
 résumé du job et dans l'artefact `parcours-android`. Un libellé d'accessibilité modifié se
-reporte dans ces parcours. L'émulateur ne juge ni la fluidité ni le rendu sur un vrai
-téléphone : la recette du porteur, via Expo Go, reste nécessaire, d'où l'importance de la
+reporte dans ces parcours. L'émulateur tourne animations coupées : il ne juge ni les
+mouvements, ni la fluidité, ni le rendu sur un vrai téléphone : la recette du porteur, via Expo Go, reste nécessaire, d'où l'importance de la
 liste de la PR.
 
 ### Les agents planifiés

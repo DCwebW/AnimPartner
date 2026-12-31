@@ -3,7 +3,7 @@ appId: ${APP_ID}
 name: Changer de thème
 ---
 - runFlow: communs/ouvrir-parametres.yaml
-- takeScreenshot: ${CAPTURES}/05-parametres
+- takeScreenshot: 05-parametres
 - tapOn: 'Changer de thème.*'
 - extendedWaitUntil:
     visible: 'Appliquer'
@@ -16,7 +16,7 @@ name: Changer de thème
 - extendedWaitUntil:
     visible: 'Appliquer'
     timeout: 10000
-- takeScreenshot: ${CAPTURES}/06-theme
+- takeScreenshot: 06-theme
 - scrollUntilVisible:
     element: 'Nuit'
     direction: DOWN
@@ -26,4 +26,4 @@ name: Changer de thème
 - extendedWaitUntil:
     visible: 'Changer de thème. Actuel : Nuit'
     timeout: 10000
-- takeScreenshot: ${CAPTURES}/07-theme-nuit
+- takeScreenshot: 07-theme-nuit
