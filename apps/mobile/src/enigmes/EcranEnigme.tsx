@@ -33,9 +33,10 @@ import {
   useWindowDimensions,
   type LayoutChangeEvent,
 } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
+import Animated, { useSharedValue } from 'react-native-reanimated';
 
 import { POLICES } from '@/theme/polices';
+import { useEntree } from '@/transitions/useEntree';
 
 import { BoutonPrincipal, BoutonSecondaire } from './Boutons';
 import { CarteEnigme, libelleEtiquette, type Cote, type Sens } from './CarteEnigme';
@@ -50,6 +51,11 @@ import { libelleEntonnoir } from './pastillesAge';
 
 /** Agrandissement de l'étiquette dans la maquette, réduit si la place manque. */
 const ECHELLE_ETIQUETTE = 1.1;
+
+/** À l'ouverture de l'écran, l'étiquette et les boutons montent de cette hauteur. */
+const MONTEE = 24;
+/** Les boutons suivent l'étiquette. */
+const RETARD_ACTIONS_MS = 90;
 
 /** Une étiquette du carrousel : la courante, ou celle qui sort pendant un glissement. */
 type Carte = {
@@ -189,6 +195,8 @@ export function EcranEnigme({
   const [parametresOuverts, setParametresOuverts] = useState(false);
   const entonnoir = useRef<ComponentRef<typeof View>>(null);
   const engrenage = useRef<ComponentRef<typeof View>>(null);
+  const entreeEtiquette = useEntree({ montee: MONTEE });
+  const entreeActions = useEntree({ montee: MONTEE, delaiMs: RETARD_ACTIONS_MS });
   const [zone, setZone] = useState({ largeur: 0, hauteur: 0 });
 
   const retourner = (vers: Face) => {
@@ -338,7 +346,11 @@ export function EcranEnigme({
         ) : null}
       </View>
 
-      <View style={styles.zoneEtiquette} onLayout={surMesure}>
+      <Animated.View
+        testID="entree-etiquette"
+        style={[styles.zoneEtiquette, entreeEtiquette]}
+        onLayout={surMesure}
+      >
         <View style={[styles.pile, { transform: [{ scale: echelle }] }]}>
           {cartes.map((c) => (
             <CarteEnigme
@@ -362,9 +374,9 @@ export function EcranEnigme({
             />
           ))}
         </View>
-      </View>
+      </Animated.View>
 
-      <View style={styles.actions}>
+      <Animated.View testID="entree-actions" style={[styles.actions, entreeActions]}>
         {face === 'recto' ? (
           <>
             <BoutonPrincipal
@@ -396,7 +408,7 @@ export function EcranEnigme({
             />
           </>
         )}
-      </View>
+      </Animated.View>
     </CadreFeuille>
   );
 }

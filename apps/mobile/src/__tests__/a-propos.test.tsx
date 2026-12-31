@@ -46,6 +46,14 @@ async function ouvrirAPropos() {
   await avancer();
 }
 
+/** Le volet qui porte le titre « À propos », caché ou non. */
+function volet() {
+  let noeud = screen.getByText(/au catalogue$/, { includeHiddenElements: true }).parent;
+  while (noeud && noeud.props.pointerEvents === undefined) noeud = noeud.parent;
+  if (!noeud) throw new Error('volet introuvable');
+  return noeud;
+}
+
 describe('volet « À propos »', () => {
   it('la rangée « À propos » ouvre le volet, la flèche ramène aux paramètres', async () => {
     await ouvrirAPropos();
@@ -64,6 +72,16 @@ describe('volet « À propos »', () => {
     });
     await avancer();
     expect(screen.getByLabelText('Ton prénom')).toBeOnTheScreen();
+  });
+
+  it('au retour, le volet glisse jusqu’au bout avant de disparaître', async () => {
+    await ouvrirAPropos();
+    await fireEvent.press(screen.getByRole('button', { name: 'Retour aux paramètres' }));
+    await avancer(100);
+    // Caché au lecteur d'écran dès le départ, mais encore affiché pendant le glissement.
+    expect(volet()).not.toHaveStyle({ display: 'none' });
+    await avancer();
+    expect(volet()).toHaveStyle({ display: 'none' });
   });
 
   it('affiche la version simulée', async () => {

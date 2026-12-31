@@ -175,9 +175,11 @@ export function FeuilleParametres({
       withTiming(cible, { duration: duree, easing: Easing.inOut(Easing.cubic) }, (fini) => {
         if (fini && signalerFin) runOnJS(finTransition)(vers);
       });
-    // Un seul volet à la fois s'écarte du volet Paramètres ; l'autre reste à 0.
-    progression.set(minuterie(vers === 'theme' ? 1 : 0, vers !== 'apropos'));
-    progressionAPropos.set(minuterie(vers === 'apropos' ? 1 : 0, vers === 'apropos'));
+    // Un seul volet à la fois s'écarte du volet Paramètres ; l'autre reste à 0. Seul celui qui
+    // bouge signale la fin : une animation de 0 à 0 se termine aussitôt.
+    const bougeAPropos = vers === 'apropos' || volet === 'apropos';
+    progression.set(minuterie(vers === 'theme' ? 1 : 0, !bougeAPropos));
+    progressionAPropos.set(minuterie(vers === 'apropos' ? 1 : 0, bougeAPropos));
   };
 
   const appliquer = () => {

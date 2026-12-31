@@ -1,0 +1,105 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act, render, screen } from '@testing-library/react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { getAnimatedStyle } from 'react-native-reanimated';
+
+import { AccueilPrenom } from '@/enigmes/AccueilPrenom';
+import { EcranDuMoment } from '@/enigmes/EcranDuMoment';
+import { ecrirePrenom } from '@/reglages/prenom';
+import { reinitialiserAgeGroupe } from '@/reglages/useAgeGroupe';
+import { reinitialiserModeTheme } from '@/reglages/useModeTheme';
+import { reinitialiserPrenom } from '@/reglages/usePrenom';
+
+let mockAnimationsReduites = false;
+jest.mock('react-native-reanimated', () => ({
+  __esModule: true,
+  ...jest.requireActual('react-native-reanimated'),
+  useReducedMotion: () => mockAnimationsReduites,
+}));
+
+type Style = { opacity: number; transform: { translateY: number }[] };
+
+const midi = () => new Date(2026, 3, 15, 12);
+
+const avancer = (ms: number) =>
+  act(async () => {
+    await jest.advanceTimersByTimeAsync(ms);
+  });
+
+const styleDe = (testID: string) =>
+  (getAnimatedStyle as unknown as (e: unknown) => Style)(screen.getByTestId(testID));
+
+const ouvrirAccueil = () =>
+  render(<AccueilPrenom maintenant={midi} />, { wrapper: GestureHandlerRootView });
+const ouvrirEnigmes = () =>
+  render(<EcranDuMoment maintenant={midi} />, { wrapper: GestureHandlerRootView });
+
+beforeEach(async () => {
+  jest.useFakeTimers();
+  mockAnimationsReduites = false;
+  await AsyncStorage.clear();
+  reinitialiserPrenom();
+  reinitialiserModeTheme();
+  reinitialiserAgeGroupe();
+});
+afterEach(() => {
+  jest.useRealTimers();
+});
+
+describe('passage de l’accueil aux énigmes', () => {
+  it("l'écran d'énigme est prêt dès sa première image, sans attendre le stockage", async () => {
+    await ecrirePrenom('Camille');
+    const accueil = await ouvrirAccueil();
+    await avancer(1000);
+    await accueil.unmount();
+    // Une lecture lancée maintenant ne répondrait jamais.
+    const lire = jest.mocked(AsyncStorage.getItem);
+    const lectureSimulee = lire.getMockImplementation();
+    lire.mockImplementation(() => new Promise(() => {}));
+    try {
+      await ouvrirEnigmes();
+      expect(screen.getByRole('header', { name: 'Bonjour, Camille' })).toBeOnTheScreen();
+    } finally {
+      lire.mockImplementation(lectureSimulee);
+    }
+  });
+
+  it("l'étiquette puis les boutons montent à leur place en devenant opaques", async () => {
+    await ouvrirEnigmes();
+    await avancer(200);
+    const etiquette = styleDe('entree-etiquette');
+    const actions = styleDe('entree-actions');
+    expect(etiquette.opacity).toBeGreaterThan(0);
+    expect(etiquette.opacity).toBeLessThan(1);
+    expect(etiquette.transform[0]?.translateY).toBeGreaterThan(0);
+    // Les boutons suivent l'étiquette.
+    expect(actions.opacity).toBeLessThan(etiquette.opacity);
+
+    await avancer(800);
+    for (const id of ['entree-etiquette', 'entree-actions']) {
+      expect(styleDe(id).opacity).toBe(1);
+      expect(styleDe(id).transform[0]?.translateY).toBe(0);
+    }
+  });
+
+  it('animations réduites : un fondu, sans mouvement', async () => {
+    mockAnimationsReduites = true;
+    await ouvrirEnigmes();
+    await avancer(50);
+    expect(styleDe('entree-etiquette').opacity).toBeLessThan(1);
+    expect(styleDe('entree-etiquette').transform).toEqual([]);
+    await avancer(300);
+    expect(styleDe('entree-etiquette').opacity).toBe(1);
+  });
+});
+
+describe('passage du prénom à l’accueil', () => {
+  it("l'accueil apparaît en fondu", async () => {
+    await ecrirePrenom('Camille');
+    await ouvrirAccueil();
+    await avancer(100);
+    expect(styleDe('entree-accueil').opacity).toBeLessThan(1);
+    await avancer(1000);
+    expect(styleDe('entree-accueil').opacity).toBe(1);
+  });
+});
