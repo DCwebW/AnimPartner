@@ -71,6 +71,23 @@ describe('engrenage', () => {
     expect(carnaval()).toHaveLength(0);
   });
 
+  it('fermée depuis le volet Thème, la feuille se rouvre sans remonter les vignettes', async () => {
+    await rendre();
+    await ouvrirThemes();
+    await fireEvent.press(
+      screen.getAllByRole('button', {
+        name: 'Fermer les paramètres',
+        includeHiddenElements: true,
+      })[0]!,
+    );
+    await avancer();
+    await ouvrirFeuille();
+    expect(screen.getByLabelText('Ton prénom')).toBeOnTheScreen();
+    expect(
+      screen.queryAllByTestId('bandeau-carnaval', { includeHiddenElements: true }),
+    ).toHaveLength(0);
+  });
+
   it('existe aussi au verso', async () => {
     await rendre();
     await fireEvent.press(screen.getByRole('button', { name: 'Voir la réponse' }));

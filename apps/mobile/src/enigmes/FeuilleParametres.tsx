@@ -91,7 +91,7 @@ export function FeuilleParametres({
   const reduit = useReducedMotion();
   const [volet, setVolet] = useState<Volet>('parametres');
   const [enTransition, setEnTransition] = useState(false);
-  // Le volet Thème dessine un bandeau animé par thème : il n'est monté que lorsqu'on l'appelle.
+  // Le volet Thème dessine le bandeau de chaque thème : il n'est monté que lorsqu'on l'appelle.
   const [themeMonte, setThemeMonte] = useState(false);
   const [saisie, setSaisie] = useState(prenom ?? '');
   const [choix, setChoix] = useState(() => idDuMode(mode));
