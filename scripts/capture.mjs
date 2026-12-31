@@ -1,46 +1,13 @@
 // Capture d'un écran Expo Web (ou d'une maquette) en 390 × 844.
 import { execFileSync } from 'node:child_process';
-import { createServer } from 'node:http';
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, extname, join, resolve, sep } from 'node:path';
+import { existsSync, mkdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { parseArgs } from './capture-args.mjs';
+import { servir } from './serveur.mjs';
 
 const racine = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.json': 'application/json',
-  '.png': 'image/png',
-  '.svg': 'image/svg+xml',
-  '.ttf': 'font/ttf',
-  '.ico': 'image/x-icon',
-};
-
-function servir(dossier, repli) {
-  return createServer((req, res) => {
-    let chemin;
-    try {
-      chemin = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    } catch {
-      res.writeHead(400).end();
-      return;
-    }
-    let fichier = join(dossier, chemin);
-    if (!fichier.startsWith(dossier + sep)) fichier = '';
-    const absent = !fichier || !existsSync(fichier) || statSync(fichier).isDirectory();
-    // Repli SPA : seulement pour les routes (chemins sans extension).
-    if (absent) fichier = repli && !extname(chemin) ? join(dossier, repli) : '';
-    if (!fichier || !existsSync(fichier)) {
-      res.writeHead(404).end();
-      return;
-    }
-    res.writeHead(200, { 'content-type': TYPES[extname(fichier)] ?? 'application/octet-stream' });
-    res.end(readFileSync(fichier));
-  });
-}
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
