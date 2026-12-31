@@ -28,7 +28,13 @@ node scripts/maestro-bilan.mjs "$sortie/rapport.xml" >"$sortie/bilan.md"
 tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}" <"$sortie/bilan.md"
 
 if [ "$code" -ne 0 ]; then
-  erreurs="$(cat "$sortie/crash.txt"; grep -E ' (E|F) (ReactNativeJS|AndroidRuntime|libc) *:' "$sortie/logcat.txt")"
+  erreurs="$(cat "$sortie/crash.txt"; grep -E ' (E|F) (ReactNativeJS|AndroidRuntime|libc) *:| ANR in ' "$sortie/logcat.txt")"
+  # Ce qui est à l'écran à la fin du dernier parcours : une app bloquée ne laisse pas de trace.
+  echo "--- Fenêtre active"
+  adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'
+  echo "--- Textes à l'écran"
+  maestro hierarchy 2>/dev/null >"$sortie/hierarchie.json"
+  grep -oE '"(text|accessibilityText)" *: *"[^"]+"' "$sortie/hierarchie.json" | sort -u | head -60
   echo "--- Traces d'erreur de l'émulateur"
   echo "$erreurs" | head -200
   if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
