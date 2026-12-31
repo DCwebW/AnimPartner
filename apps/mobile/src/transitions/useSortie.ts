@@ -35,12 +35,10 @@ export function useSortie() {
   const sortir = (suite: () => void) => {
     // Un second appui pendant la sortie n'ouvre pas l'écran deux fois.
     if (minuteur.current) return;
-    if (reduit) {
-      suite();
-      return;
+    if (!reduit) {
+      presence.set(withTiming(0, { duration: DUREE_SORTIE_MS, easing: Easing.out(Easing.quad) }));
     }
-    presence.set(withTiming(0, { duration: DUREE_SORTIE_MS, easing: Easing.out(Easing.quad) }));
-    minuteur.current = setTimeout(suite, DUREE_SORTIE_MS);
+    minuteur.current = setTimeout(suite, reduit ? 0 : DUREE_SORTIE_MS);
   };
 
   const style = useAnimatedStyle(() => ({

@@ -149,7 +149,7 @@ describe('ouverture des paramètres', () => {
     await ouvrirEnigmes();
     await avancer(1000);
     await fireEvent.press(screen.getByRole('button', { name: 'Paramètres' }));
-    await avancer(400);
+    await avancer(150);
     await fireEvent.press(screen.getByRole('button', { name: /^Changer de thème/ }));
     await avancer(1000);
     expect(screen.getByRole('header', { name: 'Thème' })).toBeOnTheScreen();
