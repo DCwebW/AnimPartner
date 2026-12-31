@@ -9,7 +9,7 @@ name: Énigmes
 - extendedWaitUntil:
     visible: 'Énigmes, devine qui je suis'
     timeout: 20000
-- assertVisible: 'Bon(jour|soir).*Camille.*'
+- assertVisible: 'Bon(jour|soir), Camille'
 - takeScreenshot: 01-accueil
 
 - tapOn: 'Énigmes, devine qui je suis'
@@ -70,4 +70,4 @@ name: Énigmes
 - extendedWaitUntil:
     visible: 'Énigmes, devine qui je suis'
     timeout: 60000
-- assertVisible: 'Bon(jour|soir).*Camille.*'
+- assertVisible: 'Bon(jour|soir), Camille'
