@@ -24,6 +24,8 @@ code=$?
 adb logcat -d -v threadtime >"$sortie/logcat.txt"
 adb logcat -d -b crash -v threadtime >"$sortie/crash.txt"
 
+node scripts/maestro-bilan.mjs "$sortie/rapport.xml" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
+
 if [ "$code" -ne 0 ]; then
   erreurs="$(cat "$sortie/crash.txt"; grep -E ' (E|F) (ReactNativeJS|AndroidRuntime|libc) *:' "$sortie/logcat.txt")"
   echo "--- Traces d'erreur de l'émulateur"

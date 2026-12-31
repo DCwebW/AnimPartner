@@ -9,7 +9,7 @@ on:
       - 'packages/shared/**'
       - 'package-lock.json'
       - 'maestro/**'
-      - 'scripts/maestro-android.sh'
+      - 'scripts/maestro-*'
       - '.github/workflows/maestro-android.yml'
       - '!packages/shared/src/enigmes/*.json'
       - '!**/__tests__/**'
