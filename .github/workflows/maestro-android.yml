@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: maestro-android-${{ github.ref }}
+  group: parcours-android-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -36,18 +36,10 @@ jobs:
     name: Parcours Maestro sur émulateur Android
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        code: [avec-97, sans-97]
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 0
-
-      - if: matrix.code == 'sans-97'
-        run: git checkout bc98836 -- apps/mobile/src/enigmes/FeuilleParametres.tsx
 
       - uses: actions/setup-node@v4
         with:
@@ -121,7 +113,59 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: parcours-android-${{ matrix.code }}
+          name: parcours-android
           path: captures/maestro
           if-no-files-found: ignore
           retention-days: 7
+
+      - name: Bilan pour le commentaire
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: bilan-android
+          path: captures/maestro/bilan.md
+          if-no-files-found: ignore
+          retention-days: 1
+
+  # Job à part : lui seul peut écrire sur la PR, et il n'exécute aucun code de la PR.
+  commentaire:
+    name: Bilan en commentaire de la PR
+    needs: maestro
+    # Les PR venant d'un fork n'ont pas de droit d'écriture.
+    if: >-
+      ${{ !cancelled() && github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      # Absent si le job s'est arrêté avant les parcours : le commentaire le dit.
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: bilan-android
+
+      - name: Publier ou mettre à jour le commentaire
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+          LANCEMENT: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          marque='<!-- bilan-parcours-android -->'
+          if [ ! -s bilan.md ]; then
+            printf '### Parcours Android\n\n❌ Arrêt avant les parcours (construction de l’APK ou émulateur).\n' >bilan.md
+          fi
+          {
+            echo "$marque"
+            head -c 20000 bilan.md
+            printf '\n[Détail, captures et journal](%s) · commit %s\n' "$LANCEMENT" "${COMMIT:0:7}"
+          } >corps.md
+          existant=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marque\"))) | .id" | head -n 1)
+          if [ -n "$existant" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existant" -F body=@corps.md --silent
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@corps.md --silent
+          fi
