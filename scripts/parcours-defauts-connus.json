@@ -1,0 +1,44 @@
+[
+  {
+    "taille": "320x568",
+    "etape": "accueil",
+    "element": "En vrac, bientôt disponible",
+    "px": 18,
+    "raison": "L’écran d’accueil ne défile pas : trois boutons de 120 px ne tiennent pas dans cette hauteur."
+  },
+  {
+    "taille": "320x568",
+    "etape": "confirmation-effacer",
+    "element": "Paramètres",
+    "px": 112,
+    "raison": "La feuille des paramètres grandit avec la confirmation et dépasse le haut de l’écran, sans défiler."
+  },
+  {
+    "taille": "320x568",
+    "etape": "confirmation-effacer",
+    "element": "Fermer les paramètres",
+    "px": 121,
+    "raison": "La feuille des paramètres grandit avec la confirmation et dépasse le haut de l’écran, sans défiler."
+  },
+  {
+    "taille": "320x568",
+    "etape": "confirmation-effacer",
+    "element": "Ton prénom",
+    "px": 61,
+    "raison": "La feuille des paramètres grandit avec la confirmation et dépasse le haut de l’écran, sans défiler."
+  },
+  {
+    "taille": "320x568",
+    "etape": "confirmation-effacer",
+    "element": "Ton prénom (champ)",
+    "px": 34,
+    "raison": "La feuille des paramètres grandit avec la confirmation et dépasse le haut de l’écran, sans défiler."
+  },
+  {
+    "taille": "360x640",
+    "etape": "confirmation-effacer",
+    "element": "Fermer les paramètres",
+    "px": 11,
+    "raison": "La feuille des paramètres grandit avec la confirmation et dépasse le haut de l’écran, sans défiler."
+  }
+]

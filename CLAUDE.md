@@ -75,6 +75,7 @@ Espaces de travail npm, Node 22 (`.nvmrc`). Sauf mention contraire, à lancer à
 | `npm run format` | `prettier --write .` |
 | `npm test` | Jest dans chaque espace de travail : `jest-expo` et React Native Testing Library dans `apps/mobile`, Jest avec Babel (TypeScript) dans `packages/shared` |
 | `npm run capture -- <route>` | Capture PNG 390 × 844 d'une route (ou `--maquette <Fichier.dc.html>`) dans `captures/` |
+| `npm run parcours` | Parcourt l'app sur cinq tailles d'écran et échoue si un texte ou un bouton est coupé ou hors écran ; captures dans `captures/parcours/`. `-- --sans-export` réutilise le dernier export |
 | `npm run web:export` | `expo export --platform web` dans `apps/mobile`, sortie dans `apps/mobile/dist` |
 | `cd apps/mobile && npx expo start` | Serveur de développement, QR code pour Expo Go |
 | `cd apps/mobile && npx expo install <paquet>` | Ajoute une dépendance à la version compatible avec le SDK |
@@ -85,6 +86,11 @@ Espaces de travail npm, Node 22 (`.nvmrc`). Sauf mention contraire, à lancer à
 - Dans le cloud, `api.expo.dev` peut être bloqué : préfixer `npx expo install` par
   `EXPO_OFFLINE=1`. Les versions viennent alors du `bundledNativeModules.json` du paquet
   `expo` installé, qui est la référence du SDK.
+- **Parcours** : la CI le lance à chaque PR et joint les captures (artefact
+  `captures-parcours`). Un nouvel écran s'ajoute à `ETAPES` dans `scripts/parcours.mjs`.
+  `scripts/parcours-defauts-connus.json` liste les défauts qui attendent leur correction :
+  celui qui en corrige un retire sa ligne, sinon la CI échoue. N'y ajouter un défaut
+  qu'avec l'accord du porteur.
 - Prettier ignore `design/`, `docs/` et les fichiers Markdown.
 - **GitHub depuis le cloud** : GraphQL y est bloqué, donc `gh issue view`, `gh pr view`
   et consorts échouent. Passer par le connecteur GitHub ou par `gh api` en REST

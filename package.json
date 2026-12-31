@@ -14,7 +14,8 @@
     "format": "prettier --write .",
     "test": "npm run test --workspaces --if-present && node --test \"scripts/__tests__/*.test.mjs\"",
     "web:export": "npm run web:export --workspace @animpartner/mobile",
-    "capture": "node scripts/capture.mjs"
+    "capture": "node scripts/capture.mjs",
+    "parcours": "node scripts/parcours.mjs"
   },
   "devDependencies": {
     "playwright": "^1.63.0",
