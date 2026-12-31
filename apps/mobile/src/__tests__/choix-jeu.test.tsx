@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { useRouter } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -45,7 +45,7 @@ describe('choix du jeu', () => {
   it("toucher Énigmes ouvre l'écran d'énigme", async () => {
     await ouvrir();
     await fireEvent.press(screen.getByRole('button', { name: 'Énigmes, devine qui je suis' }));
-    expect(useRouter().push).toHaveBeenCalledWith('/enigmes');
+    await waitFor(() => expect(useRouter().push).toHaveBeenCalledWith('/enigmes'));
   });
 
   it('toucher Questions ou En vrac ne fait rien', async () => {
