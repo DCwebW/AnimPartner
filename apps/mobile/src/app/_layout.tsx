@@ -28,7 +28,9 @@ export default function RootLayout() {
       <Lancement affiche={pret} pret={pret}>
         {/* Les écrans attendent les polices : un texte rendu avant garderait celle du système.
             Le splash natif couvre ce moment. */}
-        {pret && <Stack screenOptions={{ headerShown: false }} />}
+        {/* En fondu : le bandeau et la feuille, communs aux écrans, semblent rester en place
+            pendant que leur contenu change. */}
+        {pret && <Stack screenOptions={{ headerShown: false, animation: 'fade' }} />}
         <StatusBar style="dark" />
       </Lancement>
     </GestureHandlerRootView>
