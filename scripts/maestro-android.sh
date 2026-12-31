@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Installe l'APK sur l'émulateur démarré et lance les parcours de maestro/.
+# Usage : APP_ID=<identifiant> scripts/maestro-android.sh <fichier.apk>
+# Captures, journal de l'émulateur et rapport : captures/maestro/.
+set -uo pipefail
+
+apk="$1"
+: "${APP_ID:?APP_ID manque}"
+sortie="$PWD/captures/maestro"
+mkdir -p "$sortie"
+
+adb install -r "$apk" || exit 1
+adb logcat -G 16M
+adb logcat -c
+
+# Pas de sortie immédiate en cas d'échec : le journal se récupère toujours.
+maestro test \
+  -e APP_ID="$APP_ID" -e CAPTURES="$sortie" \
+  --format junit --output "$sortie/rapport.xml" \
+  --test-output-dir "$sortie/details" \
+  maestro/
+code=$?
+
+adb logcat -d -v threadtime >"$sortie/logcat.txt"
+adb logcat -d -b crash -v threadtime >"$sortie/crash.txt"
+
+if [ "$code" -ne 0 ]; then
+  erreurs="$(cat "$sortie/crash.txt"; grep -E ' (E|F) (ReactNativeJS|AndroidRuntime|libc) *:' "$sortie/logcat.txt")"
+  echo "--- Traces d'erreur de l'émulateur"
+  echo "$erreurs" | head -200
+  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+    printf '### Traces d’erreur de l’émulateur\n\n```\n%s\n```\n' \
+      "$(echo "${erreurs:-Aucune : l’app ne s’est pas fermée.}" | head -80)" >>"$GITHUB_STEP_SUMMARY"
+  fi
+fi
+exit "$code"

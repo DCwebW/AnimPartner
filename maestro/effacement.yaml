@@ -1,0 +1,19 @@
+# « Effacer mes données » : annuler, puis tout effacer ; la question du prénom revient.
+appId: ${APP_ID}
+name: Effacer mes données
+---
+- runFlow: communs/ouvrir-parametres.yaml
+- tapOn: 'Effacer mes données'
+- assertVisible: 'Tout effacer'
+- takeScreenshot: ${CAPTURES}/09-effacement
+- tapOn: 'Annuler'
+- tapOn: 'Effacer mes données'
+- tapOn: 'Tout effacer'
+- extendedWaitUntil:
+    notVisible: 'Garder l.écran allumé'
+    timeout: 10000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'Bienvenue.*'
+    timeout: 60000

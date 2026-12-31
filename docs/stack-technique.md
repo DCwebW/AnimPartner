@@ -98,12 +98,14 @@ catalogue du dépôt et dans la copie vers Neon.
 
 ## Qualité et vérification
 
-Pas d'émulateur Android : mon PC n'est pas assez puissant. Trois niveaux de vérification :
+Pas d'émulateur Android sur mon PC, pas assez puissant : il tourne dans GitHub Actions.
+Quatre niveaux de vérification :
 
 | Niveau | Outils | Quand |
 | --- | --- | --- |
 | 1. Logique | `tsc --noEmit`, ESLint (`npx expo lint`), Prettier, Jest avec `jest-expo` et React Native Testing Library | À chaque tâche |
 | 2. Visuel | Expo Web en 390 × 844, captures Playwright comparées aux maquettes de `design/canvas/` | À chaque tâche d'interface |
+| 3. Android | APK et parcours Maestro (`maestro/`) sur émulateur, dans GitHub Actions | À chaque PR qui touche l'app |
 | 4. Terrain | Expo Go sur mon téléphone, APK aux jalons | Recette de chaque PR, jalons |
 
 - **Le web compile toujours** : la CI échoue si `npx expo export --platform web` casse.

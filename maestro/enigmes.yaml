@@ -1,0 +1,73 @@
+# Prénom, accueil, énigme, réponse, balayages, filtre par âge, retour et relance.
+appId: ${APP_ID}
+name: Énigmes
+---
+- runFlow: communs/premier-lancement.yaml
+- tapOn: 'Ton prénom'
+- inputText: 'Camille'
+- tapOn: 'C.est parti'
+- extendedWaitUntil:
+    visible: 'Énigmes, devine qui je suis'
+    timeout: 20000
+- assertVisible: '.*Camille.*'
+- takeScreenshot: ${CAPTURES}/01-accueil
+
+- tapOn: 'Énigmes, devine qui je suis'
+- extendedWaitUntil:
+    visible: 'Énigme, de .*'
+    timeout: 20000
+- takeScreenshot: ${CAPTURES}/02-enigme
+
+# Retournement : la réponse remplace l'énigme, puis une nouvelle énigme arrive au recto.
+- tapOn: 'Voir la réponse'
+- extendedWaitUntil:
+    visible: 'Réponse.*'
+    timeout: 10000
+- takeScreenshot: ${CAPTURES}/03-reponse
+- tapOn: 'Une autre énigme'
+- extendedWaitUntil:
+    visible: 'Énigme, de .*'
+    timeout: 10000
+
+# Balayage vers la gauche : une autre énigme ; vers la droite : la précédente revient.
+- copyTextFrom: 'Énigme, de .*'
+- evalScript: ${output.depart = maestro.copiedText}
+- swipe:
+    start: 85%, 50%
+    end: 15%, 50%
+    duration: 300
+- retry:
+    maxRetries: 3
+    commands:
+      - copyTextFrom: 'Énigme, de .*'
+      - assertTrue: ${maestro.copiedText !== output.depart}
+- swipe:
+    start: 15%, 50%
+    end: 85%, 50%
+    duration: 300
+- retry:
+    maxRetries: 3
+    commands:
+      - copyTextFrom: 'Énigme, de .*'
+      - assertTrue: ${maestro.copiedText === output.depart}
+
+# Filtre par âge.
+- tapOn: 'Filtrer par âge, tous âges'
+- tapOn: '6 ans'
+- takeScreenshot: ${CAPTURES}/04-filtre-age
+- tapOn: 'Voir [0-9]+ énigmes?'
+- extendedWaitUntil:
+    visible: 'Filtrer par âge, plus jeune.*6 ans'
+    timeout: 10000
+
+# Retour Android, puis relance : le prénom est resté sur le téléphone.
+- back
+- extendedWaitUntil:
+    visible: 'Énigmes, devine qui je suis'
+    timeout: 10000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'Énigmes, devine qui je suis'
+    timeout: 60000
+- assertVisible: '.*Camille.*'

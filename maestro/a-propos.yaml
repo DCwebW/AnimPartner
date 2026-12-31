@@ -1,0 +1,19 @@
+# « À propos » : ouvrir, revenir aux paramètres, fermer la feuille.
+appId: ${APP_ID}
+name: À propos
+---
+- runFlow: communs/ouvrir-parametres.yaml
+- tapOn: 'À propos'
+- extendedWaitUntil:
+    visible: 'Tes réglages restent sur ce téléphone.*'
+    timeout: 10000
+- takeScreenshot: ${CAPTURES}/08-a-propos
+- back
+- extendedWaitUntil:
+    visible: 'Garder l.écran allumé'
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    notVisible: 'Garder l.écran allumé'
+    timeout: 10000
+- assertVisible: 'Énigme, de .*'
