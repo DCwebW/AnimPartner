@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { getAnimatedStyle } from 'react-native-reanimated';
+import { ReduceMotion, getAnimatedStyle, withDelay, withTiming } from 'react-native-reanimated';
 
 import { AccueilPrenom } from '@/enigmes/AccueilPrenom';
 import { EcranDuMoment } from '@/enigmes/EcranDuMoment';
@@ -11,11 +11,16 @@ import { reinitialiserModeTheme } from '@/reglages/useModeTheme';
 import { reinitialiserPrenom } from '@/reglages/usePrenom';
 
 let mockAnimationsReduites = false;
-jest.mock('react-native-reanimated', () => ({
-  __esModule: true,
-  ...jest.requireActual('react-native-reanimated'),
-  useReducedMotion: () => mockAnimationsReduites,
-}));
+jest.mock('react-native-reanimated', () => {
+  const reel = jest.requireActual('react-native-reanimated');
+  return {
+    __esModule: true,
+    ...reel,
+    useReducedMotion: () => mockAnimationsReduites,
+    withTiming: jest.fn(reel.withTiming),
+    withDelay: jest.fn(reel.withDelay),
+  };
+});
 
 type Style = { opacity: number; transform: { translateY: number }[] };
 
@@ -90,6 +95,12 @@ describe('passage de l’accueil aux énigmes', () => {
     expect(styleDe('entree-etiquette').transform).toEqual([]);
     await avancer(300);
     expect(styleDe('entree-etiquette').opacity).toBe(1);
+    // Sans `Never`, Reanimated sauterait lui-même le fondu sur le téléphone.
+    expect(withTiming).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({ duration: 160, reduceMotion: ReduceMotion.Never }),
+    );
+    expect(withDelay).toHaveBeenCalledWith(0, expect.anything(), ReduceMotion.Never);
   });
 });
 
