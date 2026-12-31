@@ -1,0 +1,11 @@
+# App neuve, prénom « Camille » enregistré, jusqu'à l'accueil.
+appId: ${APP_ID}
+---
+- runFlow: premier-lancement.yaml
+- tapOn: 'Ton prénom'
+- inputText: 'Camille'
+- tapOn: 'C.est parti'
+- extendedWaitUntil:
+    visible: 'Énigmes, devine qui je suis'
+    timeout: 20000
+- assertVisible: 'Bon(jour|soir), Camille'

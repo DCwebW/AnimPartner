@@ -1,0 +1,53 @@
+# « Changer de thème » : ouvrir, revenir, rouvrir, choisir, appliquer.
+appId: ${APP_ID}
+name: Changer de thème
+---
+- runFlow: communs/ouvrir-parametres.yaml
+- takeScreenshot: 05-parametres
+- tapOn: 'Changer de thème.*'
+- extendedWaitUntil:
+    visible: 'Appliquer'
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible: 'Garder l.écran allumé'
+    timeout: 10000
+- tapOn: 'Changer de thème.*'
+- extendedWaitUntil:
+    visible: 'Appliquer'
+    timeout: 10000
+- takeScreenshot: 06-theme
+- scrollUntilVisible:
+    element: 'Nuit'
+    direction: DOWN
+    centerElement: true
+- tapOn: 'Nuit'
+- tapOn: 'Appliquer'
+- extendedWaitUntil:
+    visible: 'Changer de thème. Actuel.*Nuit'
+    timeout: 10000
+- takeScreenshot: 07-theme-nuit
+
+# Un second thème remplace le premier. La salutation suit l'heure, pas le thème : elle ne
+# prouve rien ici, et les couleurs se vérifient sur la capture.
+- tapOn: 'Changer de thème.*'
+- scrollUntilVisible:
+    element: 'Hiver'
+    direction: DOWN
+    centerElement: true
+- tapOn: 'Hiver'
+- tapOn: 'Appliquer'
+- extendedWaitUntil:
+    visible: 'Changer de thème. Actuel.*Hiver'
+    timeout: 10000
+- takeScreenshot: 08-theme-hiver
+
+# Le thème est gardé après relance.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'Bienvenue.*'
+    timeout: 60000
+- tapOn: 'Plus tard'
+- runFlow: communs/accueil-vers-parametres.yaml
+- assertVisible: 'Changer de thème. Actuel.*Hiver'

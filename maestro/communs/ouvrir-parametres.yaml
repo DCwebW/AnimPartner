@@ -1,0 +1,6 @@
+# App neuve, sans prénom, jusqu'à la feuille des paramètres.
+appId: ${APP_ID}
+---
+- runFlow: premier-lancement.yaml
+- tapOn: 'Plus tard'
+- runFlow: accueil-vers-parametres.yaml

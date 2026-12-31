@@ -1,0 +1,172 @@
+name: Parcours Android
+
+# À chaque PR qui touche l'app, sauf celles qui n'ajoutent que des énigmes ou des tests.
+# Sur main : référence après fusion, et cache Gradle partagé avec les PR.
+on:
+  pull_request:
+    paths: &chemins
+      - 'apps/mobile/**'
+      - 'packages/shared/**'
+      - 'package-lock.json'
+      - 'maestro/**'
+      - 'scripts/maestro-*'
+      - '.github/workflows/maestro-android.yml'
+      - '!packages/shared/src/enigmes/*.json'
+      - '!**/__tests__/**'
+  push:
+    branches: [main]
+    paths: *chemins
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parcours-android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MAESTRO_VERSION: 2.14.0
+  MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+  MAESTRO_CLI_NO_ANALYTICS: '1'
+  MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: 'true'
+
+jobs:
+  maestro:
+    name: Parcours Maestro sur émulateur Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Installation
+        run: npm ci
+
+      # Le dossier android/ est généré, jamais versionné. Les mises à jour à distance sont
+      # coupées : le parcours teste le code de la PR et rien d'autre.
+      - name: Projet Android
+        id: projet
+        working-directory: apps/mobile
+        run: |
+          npx expo prebuild --platform android --no-install
+          manifeste=android/app/src/main/AndroidManifest.xml
+          sed -i 's/\(expo.modules.updates.ENABLED" android:value="\)true/\1false/' "$manifeste"
+          grep -q 'expo.modules.updates.ENABLED" android:value="false"' "$manifeste"
+          id=$(sed -n "s/^ *applicationId '\(.*\)'/\1/p" android/app/build.gradle)
+          test -n "$id"
+          echo "app_id=$id" >>"$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      # Signé avec la clé de débogage du modèle Expo : cet APK ne sert qu'au parcours.
+      - name: APK
+        working-directory: apps/mobile/android
+        env:
+          CI: 'true'
+          NODE_ENV: production
+        run: >-
+          ./gradlew assembleRelease --no-daemon
+          -PreactNativeArchitectures=x86_64
+          -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
+
+      - name: Maestro
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o maestro.zip "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  maestro.zip" | sha256sum --check
+          unzip -q maestro.zip
+          echo "$RUNNER_TEMP/maestro/bin" >>"$GITHUB_PATH"
+
+      - name: Accès à KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Animations coupées, donc app en mouvement réduit : les bandeaux bougent sans fin, et
+      # Maestro attend un écran immobile avant chaque geste (plus de 10 minutes par parcours).
+      - name: Parcours
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          APP_ID: ${{ steps.projet.outputs.app_id }}
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          script: scripts/maestro-android.sh apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Captures et journal
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: parcours-android
+          path: captures/maestro
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Bilan pour le commentaire
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: bilan-android
+          path: captures/maestro/bilan.md
+          if-no-files-found: ignore
+          retention-days: 1
+
+  # Job à part : lui seul peut écrire sur la PR, et il n'exécute aucun code de la PR.
+  commentaire:
+    name: Bilan en commentaire de la PR
+    needs: maestro
+    # Les PR venant d'un fork n'ont pas de droit d'écriture.
+    if: >-
+      ${{ !cancelled() && github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      # Absent si le job s'est arrêté avant les parcours : le commentaire le dit.
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: bilan-android
+
+      - name: Publier ou mettre à jour le commentaire
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+          LANCEMENT: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          marque='<!-- bilan-parcours-android -->'
+          if [ ! -s bilan.md ]; then
+            printf '### Parcours Android\n\n❌ Arrêt avant les parcours (construction de l’APK ou émulateur).\n' >bilan.md
+          fi
+          {
+            echo "$marque"
+            head -c 20000 bilan.md
+            printf '\n[Détail, captures et journal](%s) · commit %s\n' "$LANCEMENT" "${COMMIT:0:7}"
+          } >corps.md
+          existant=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marque\"))) | .id" | head -n 1)
+          if [ -n "$existant" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existant" -F body=@corps.md --silent
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@corps.md --silent
+          fi

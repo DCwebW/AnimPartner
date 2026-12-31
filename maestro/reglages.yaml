@@ -1,0 +1,32 @@
+# Paramètres : changer le prénom et « Garder l'écran allumé », puis vérifier après relance.
+appId: ${APP_ID}
+name: Prénom et écran allumé
+---
+- runFlow: communs/ouvrir-parametres.yaml
+# Le premier « Ton prénom » est le titre du champ, le second le champ lui-même.
+- tapOn:
+    text: 'Ton prénom.*'
+    index: 1
+- inputText: 'Camille'
+- pressKey: Enter
+- tapOn: 'Garder l.écran allumé'
+- takeScreenshot: 10-reglages
+- back
+- extendedWaitUntil:
+    visible: 'Bon(jour|soir), Camille'
+    timeout: 10000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'Bon(jour|soir), Camille'
+    timeout: 60000
+- tapOn: 'Énigmes, devine qui je suis'
+- extendedWaitUntil:
+    visible: 'Énigme, de .*'
+    timeout: 20000
+- tapOn: 'Paramètres'
+- extendedWaitUntil:
+    visible:
+      text: 'Garder l.écran allumé'
+      checked: true
+    timeout: 10000

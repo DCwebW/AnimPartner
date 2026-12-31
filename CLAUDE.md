@@ -133,8 +133,18 @@ du projet écrit les issues, fait la recette sur son téléphone et fusionne.
    animations, clavier, zones protégées, stockage, fluidité.
 8. Un commentaire de recette sur la PR relance le travail sur la même branche.
 
-Il n'y a **pas d'émulateur** : la vérification native se fait uniquement sur le téléphone
-du porteur, via Expo Go. D'où l'importance de la liste de la PR.
+Il n'y a **pas d'émulateur en local ni dans le cloud des agents**. Sur GitHub Actions, le
+workflow « Parcours Android » construit l'APK et joue les parcours Maestro de `maestro/`
+sur un émulateur, à chaque PR qui touche l'app. En cas d'échec, la trace est dans le
+résumé du job et dans l'artefact `parcours-android`.
+
+- **Toute PR qui ajoute un écran ou un bouton ajoute aussi son étape Maestro**, dans un
+  parcours existant ou un nouveau fichier de `maestro/`. L'étape vérifie le résultat, pas
+  seulement que le bouton se touche.
+- Un libellé d'accessibilité modifié se reporte dans les parcours, dans la même PR.
+- L'émulateur tourne animations coupées : il ne juge ni les mouvements, ni la fluidité, ni
+  le rendu sur un vrai téléphone. La recette du porteur, via Expo Go, reste nécessaire,
+  d'où l'importance de la liste de la PR.
 
 ### Les agents planifiés
 
