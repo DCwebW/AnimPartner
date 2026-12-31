@@ -28,12 +28,8 @@ name: Changer de thème
     timeout: 10000
 - takeScreenshot: 07-theme-nuit
 
-# La salutation vient du thème : « Bonsoir » pour Nuit, « Bonjour » pour les autres.
-- back
-- extendedWaitUntil:
-    visible: 'Bonsoir'
-    timeout: 10000
-- tapOn: 'Paramètres'
+# Un second thème remplace le premier. La salutation suit l'heure, pas le thème : elle ne
+# prouve rien ici, et les couleurs se vérifient sur la capture.
 - tapOn: 'Changer de thème.*'
 - scrollUntilVisible:
     element: 'Hiver'
@@ -44,10 +40,7 @@ name: Changer de thème
 - extendedWaitUntil:
     visible: 'Changer de thème. Actuel.*Hiver'
     timeout: 10000
-- back
-- extendedWaitUntil:
-    visible: 'Bonjour'
-    timeout: 10000
+- takeScreenshot: 08-theme-hiver
 
 # Le thème est gardé après relance.
 - stopApp

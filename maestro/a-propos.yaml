@@ -8,7 +8,7 @@ name: À propos
     visible: 'Tes réglages restent sur ce téléphone.*'
     timeout: 10000
 - assertVisible: 'Version [0-9.]+'
-- takeScreenshot: 08-a-propos
+- takeScreenshot: 11-a-propos
 - back
 - extendedWaitUntil:
     visible: 'Garder l.écran allumé'
