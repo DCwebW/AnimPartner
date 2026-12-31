@@ -169,16 +169,12 @@ export function FeuilleParametres({
     setVolet(vers);
     setEnTransition(true);
     const duree = reduit ? DUREE_FONDU_MS : DUREE_GLISSEMENT_MS;
-    const minuterie = (cible: number, fin?: boolean) =>
-      withTiming(
-        cible,
-        { duration: duree, easing: Easing.inOut(Easing.cubic) },
-        fin
-          ? (fini) => {
-              if (fini) runOnJS(finTransition)(vers);
-            }
-          : undefined,
-      );
+    // La fonction de fin est écrite directement en argument : placée dans une condition
+    // (`fin ? … : undefined`), Babel n'en fait pas un worklet et l'app se ferme sur téléphone.
+    const minuterie = (cible: number, signalerFin: boolean) =>
+      withTiming(cible, { duration: duree, easing: Easing.inOut(Easing.cubic) }, (fini) => {
+        if (fini && signalerFin) runOnJS(finTransition)(vers);
+      });
     // Un seul volet à la fois s'écarte du volet Paramètres ; l'autre reste à 0.
     progression.set(minuterie(vers === 'theme' ? 1 : 0, vers !== 'apropos'));
     progressionAPropos.set(minuterie(vers === 'apropos' ? 1 : 0, vers === 'apropos'));
