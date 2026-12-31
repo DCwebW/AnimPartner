@@ -168,6 +168,7 @@ async function parcourir(navigateur, taille, base) {
   const page = await contexte.newPage();
   const defauts = [];
   const pannes = [];
+  const visites = [];
   let etape = ETAPES[0].nom;
   page.on('pageerror', (e) => {
     if (!e.message.startsWith(ERREUR_WEB_CONNUE)) {
@@ -186,6 +187,7 @@ async function parcourir(navigateur, taille, base) {
       await attendu(page).waitFor({ state: 'visible', timeout: ATTENTE_MS });
       const releve = await releverStable(page);
       await capturer(i);
+      visites.push({ taille: taille.nom, etape });
       defauts.push(...defautsDe(releve).map((d) => ({ taille: taille.nom, etape, ...d })));
     } catch (e) {
       // La suite dépend de cette étape : on arrête cette taille.
@@ -195,7 +197,7 @@ async function parcourir(navigateur, taille, base) {
     }
   }
   await contexte.close();
-  return { defauts, pannes };
+  return { defauts, pannes, visites };
 }
 
 function rapport({ nouveaux, connus, corriges }, pannes) {
@@ -250,6 +252,7 @@ async function main() {
   const bilan = comparer(
     resultats.flatMap((r) => r.defauts),
     listeConnue,
+    resultats.flatMap((r) => r.visites),
   );
   const texte = rapport(bilan, pannes);
   console.log(texte);

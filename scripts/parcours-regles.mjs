@@ -57,20 +57,36 @@ export function defautsDe(elements) {
   return defauts;
 }
 
+/** Un défaut connu peut varier de quelques pixels d'une machine à l'autre, pas davantage. */
+export const MARGE_CONNU_PX = 10;
+
 const cle = (d) => JSON.stringify([d.taille, d.etape, d.element]);
+const ampleur = ({ manque }) => Math.max(manque.haut, manque.bas, manque.gauche, manque.droite);
 
 /**
- * Sépare les défauts trouvés de la liste des défauts connus. `corriges` : les lignes de la
- * liste qui ne correspondent plus à rien, à retirer pour que le défaut ne puisse pas revenir.
+ * Sépare les défauts trouvés de la liste des défauts connus. Une ligne de la liste couvre un
+ * seul défaut, jusqu'à l'ampleur `px` qu'elle porte : s'il s'aggrave, il redevient nouveau.
+ * `corriges` : les lignes qui ne correspondent plus à rien, à retirer pour que le défaut ne
+ * puisse pas revenir. `visites` : les { taille, etape } relevés ; on ne dit rien des autres.
  */
-export function comparer(trouves, connus) {
-  const listes = new Set(connus.map(cle));
-  const vus = new Set(trouves.map(cle));
-  return {
-    nouveaux: trouves.filter((d) => !listes.has(cle(d))),
-    connus: trouves.filter((d) => listes.has(cle(d))),
-    corriges: connus.filter((d) => !vus.has(cle(d))),
-  };
+export function comparer(trouves, liste, visites) {
+  const restants = [...liste];
+  const nouveaux = [];
+  const connus = [];
+  for (const d of trouves) {
+    const i = restants.findIndex((c) => cle(c) === cle(d) && ampleur(d) <= c.px + MARGE_CONNU_PX);
+    if (i === -1) nouveaux.push(d);
+    else {
+      restants.splice(i, 1);
+      connus.push(d);
+    }
+  }
+  const corriges = restants.filter(
+    (c) =>
+      visites.some((v) => v.taille === c.taille && v.etape === c.etape) &&
+      !nouveaux.some((d) => cle(d) === cle(c)),
+  );
+  return { nouveaux, connus, corriges };
 }
 
 /** « En vrac : coupé de 84 px en bas ». */

@@ -64,15 +64,47 @@ test('le texte d’un bouton coupé n’est pas signalé en plus du bouton', () 
   );
 });
 
+const trouve = (taille, element, bas = 18) => ({
+  taille,
+  etape: 'accueil',
+  element,
+  manque: { haut: 0, bas, gauche: 0, droite: 0, horsEcran: false },
+});
+const connu = (taille, element, px = 18) => ({ taille, etape: 'accueil', element, px });
+const VISITES = [
+  { taille: '320x568', etape: 'accueil' },
+  { taille: '360x640', etape: 'accueil' },
+];
+
 test('comparaison : nouveau, connu, corrigé', () => {
-  const d = (taille, element) => ({ taille, etape: 'accueil', element });
+  const [a, b] = [trouve('320x568', 'A'), trouve('360x640', 'A')];
+  const bilan = comparer([a, b], [connu('320x568', 'A'), connu('320x568', 'B')], VISITES);
+  assert.deepEqual(bilan.connus, [a]);
+  assert.deepEqual(bilan.nouveaux, [b]);
+  assert.deepEqual(bilan.corriges, [connu('320x568', 'B')]);
+});
+
+test('un défaut connu qui s’aggrave redevient nouveau, sans passer pour corrigé', () => {
+  const liste = [connu('320x568', 'A', 18)];
+  assert.equal(comparer([trouve('320x568', 'A', 24)], liste, VISITES).connus.length, 1);
+  const bilan = comparer([trouve('320x568', 'A', 60)], liste, VISITES);
+  assert.equal(bilan.nouveaux.length, 1);
+  assert.equal(bilan.corriges.length, 0);
+});
+
+test('une ligne ne couvre qu’un seul des éléments de même nom', () => {
   const bilan = comparer(
-    [d('320x568', 'A'), d('360x640', 'A')],
-    [d('320x568', 'A'), d('320x568', 'B')],
+    [trouve('320x568', 'A'), trouve('320x568', 'A')],
+    [connu('320x568', 'A')],
+    VISITES,
   );
-  assert.deepEqual(bilan.connus, [d('320x568', 'A')]);
-  assert.deepEqual(bilan.nouveaux, [d('360x640', 'A')]);
-  assert.deepEqual(bilan.corriges, [d('320x568', 'B')]);
+  assert.equal(bilan.connus.length, 1);
+  assert.equal(bilan.nouveaux.length, 1);
+});
+
+test('une étape jamais atteinte ne fait pas passer ses défauts pour corrigés', () => {
+  const bilan = comparer([], [connu('320x568', 'A')], [{ taille: '320x568', etape: 'prenom' }]);
+  assert.deepEqual(bilan.corriges, []);
 });
 
 test('description lisible', () => {
