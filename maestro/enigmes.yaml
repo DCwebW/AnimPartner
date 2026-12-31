@@ -2,14 +2,7 @@
 appId: ${APP_ID}
 name: Énigmes
 ---
-- runFlow: communs/premier-lancement.yaml
-- tapOn: 'Ton prénom'
-- inputText: 'Camille'
-- tapOn: 'C.est parti'
-- extendedWaitUntil:
-    visible: 'Énigmes, devine qui je suis'
-    timeout: 20000
-- assertVisible: 'Bon(jour|soir), Camille'
+- runFlow: communs/premier-lancement-camille.yaml
 - takeScreenshot: 01-accueil
 
 - tapOn: 'Énigmes, devine qui je suis'
@@ -24,10 +17,22 @@ name: Énigmes
     visible: 'Réponse.*'
     timeout: 10000
 - takeScreenshot: 03-reponse
-- tapOn: 'Une autre énigme'
+- tapOn: "Revoir l'énigme"
 - extendedWaitUntil:
     visible: 'Énigme, de .*'
     timeout: 10000
+- copyTextFrom: 'Énigme, de .*'
+- evalScript: ${output.premiere = maestro.copiedText}
+- tapOn: 'Voir la réponse'
+- extendedWaitUntil:
+    visible: 'Réponse.*'
+    timeout: 10000
+- tapOn: 'Une autre énigme'
+- retry:
+    maxRetries: 3
+    commands:
+      - copyTextFrom: 'Énigme, de .*'
+      - assertTrue: ${maestro.copiedText !== output.premiere}
 
 # Balayage vers la gauche : une autre énigme ; vers la droite : la précédente revient.
 - copyTextFrom: 'Énigme, de .*'
@@ -60,8 +65,16 @@ name: Énigmes
 - extendedWaitUntil:
     visible: 'Filtrer par âge, plus jeune.*6.ans'
     timeout: 10000
+# Les énigmes tirées ensuite conviennent toutes à 6 ans.
+- repeat:
+    times: 4
+    commands:
+      - extendedWaitUntil:
+          visible: 'Énigme, de [3-6] à ([6-9]|1[0-9]) ans.*'
+          timeout: 10000
+      - tapOn: 'Une autre énigme'
 
-# Retour Android, puis relance : le prénom est resté sur le téléphone.
+# Retour Android, puis relance : le prénom et l'âge sont restés sur le téléphone.
 - back
 - extendedWaitUntil:
     visible: 'Énigmes, devine qui je suis'
@@ -72,3 +85,7 @@ name: Énigmes
     visible: 'Énigmes, devine qui je suis'
     timeout: 60000
 - assertVisible: 'Bon(jour|soir), Camille'
+- tapOn: 'Énigmes, devine qui je suis'
+- extendedWaitUntil:
+    visible: 'Filtrer par âge, plus jeune.*6.ans'
+    timeout: 20000

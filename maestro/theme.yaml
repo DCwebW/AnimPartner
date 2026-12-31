@@ -27,3 +27,34 @@ name: Changer de thème
     visible: 'Changer de thème. Actuel.*Nuit'
     timeout: 10000
 - takeScreenshot: 07-theme-nuit
+
+# La salutation vient du thème : « Bonsoir » pour Nuit, « Bonjour » pour les autres.
+- back
+- extendedWaitUntil:
+    visible: 'Bonsoir'
+    timeout: 10000
+- tapOn: 'Paramètres'
+- tapOn: 'Changer de thème.*'
+- scrollUntilVisible:
+    element: 'Hiver'
+    direction: DOWN
+    centerElement: true
+- tapOn: 'Hiver'
+- tapOn: 'Appliquer'
+- extendedWaitUntil:
+    visible: 'Changer de thème. Actuel.*Hiver'
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible: 'Bonjour'
+    timeout: 10000
+
+# Le thème est gardé après relance.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'Bienvenue.*'
+    timeout: 60000
+- tapOn: 'Plus tard'
+- runFlow: communs/accueil-vers-parametres.yaml
+- assertVisible: 'Changer de thème. Actuel.*Hiver'

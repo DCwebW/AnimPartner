@@ -1,19 +1,37 @@
-# « Effacer mes données » : annuler, puis tout effacer ; la question du prénom revient.
+# « Effacer mes données » : annuler garde tout, « Tout effacer » vide le téléphone.
 appId: ${APP_ID}
 name: Effacer mes données
 ---
-- runFlow: communs/ouvrir-parametres.yaml
+- runFlow: communs/premier-lancement-camille.yaml
+- runFlow: communs/accueil-vers-parametres.yaml
+- tapOn: 'Garder l.écran allumé'
+
 - tapOn: 'Effacer mes données'
 - assertVisible: 'Tout effacer'
 - takeScreenshot: 09-effacement
 - tapOn: 'Annuler'
+- back
+- extendedWaitUntil:
+    notVisible: 'Garder l.écran allumé'
+    timeout: 10000
+- assertVisible: 'Bon(jour|soir), Camille'
+
+- tapOn: 'Paramètres'
 - tapOn: 'Effacer mes données'
 - tapOn: 'Tout effacer'
 - extendedWaitUntil:
     notVisible: 'Garder l.écran allumé'
     timeout: 10000
+- assertNotVisible: '.*Camille.*'
+
+# Après relance, l'app est comme neuve : question du prénom, réglages par défaut.
 - stopApp
 - launchApp
 - extendedWaitUntil:
     visible: 'Bienvenue.*'
     timeout: 60000
+- tapOn: 'Plus tard'
+- runFlow: communs/accueil-vers-parametres.yaml
+- assertVisible:
+    text: 'Garder l.écran allumé'
+    checked: false

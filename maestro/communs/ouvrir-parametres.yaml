@@ -3,11 +3,4 @@ appId: ${APP_ID}
 ---
 - runFlow: premier-lancement.yaml
 - tapOn: 'Plus tard'
-- tapOn: 'Énigmes, devine qui je suis'
-- extendedWaitUntil:
-    visible: 'Énigme, de .*'
-    timeout: 20000
-- tapOn: 'Paramètres'
-- extendedWaitUntil:
-    visible: 'Garder l.écran allumé'
-    timeout: 10000
+- runFlow: accueil-vers-parametres.yaml

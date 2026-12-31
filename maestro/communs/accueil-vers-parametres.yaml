@@ -1,0 +1,11 @@
+# De l'accueil à la feuille des paramètres.
+appId: ${APP_ID}
+---
+- tapOn: 'Énigmes, devine qui je suis'
+- extendedWaitUntil:
+    visible: 'Énigme, de .*'
+    timeout: 20000
+- tapOn: 'Paramètres'
+- extendedWaitUntil:
+    visible: 'Garder l.écran allumé'
+    timeout: 10000
