@@ -138,7 +138,7 @@ describe('ouverture des paramètres', () => {
     await ouvrirEnigmes();
     await avancer(1000);
     await fireEvent.press(screen.getByRole('button', { name: 'Paramètres' }));
-    await avancer(500);
+    await avancer(250);
     expect(screen.getByRole('header', { name: 'Paramètres' })).toBeOnTheScreen();
     expect(theme()).toBeNull();
     await avancer(500);

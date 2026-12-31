@@ -39,6 +39,8 @@ type Props = {
   onFermer: () => void;
   /** La feuille est complètement fermée : le focus peut revenir au bouton d'origine. */
   onFermee: () => void;
+  /** La feuille a fini de monter : le moment de préparer ce qui coûte à dessiner. */
+  onOuverte?: () => void;
   libelleVoile: string;
   testID: string;
   /** Le focus du lecteur d'écran va sur ce nœud une fois la feuille affichée. */
@@ -58,6 +60,7 @@ export function FeuilleModale({
   ouvert,
   onFermer,
   onFermee,
+  onOuverte,
   libelleVoile,
   testID,
   refFocus,
@@ -80,6 +83,10 @@ export function FeuilleModale({
     onFermee();
   };
 
+  const signalerOuverte = () => {
+    if (ouvertRef.current) onOuverte?.();
+  };
+
   /* eslint-disable react-hooks/set-state-in-effect -- l'ouverture monte la feuille */
   useEffect(() => {
     ouvertRef.current = ouvert;
@@ -91,10 +98,13 @@ export function FeuilleModale({
       }
       const annuler = apresAffichage(() =>
         progression.set(
-          withTiming(1, {
-            duration: reduit ? DUREE_FONDU_MS : DUREE_MS,
-            easing: Easing.out(Easing.cubic),
-          }),
+          withTiming(
+            1,
+            { duration: reduit ? DUREE_FONDU_MS : DUREE_MS, easing: Easing.out(Easing.cubic) },
+            (fini) => {
+              if (fini) runOnJS(signalerOuverte)();
+            },
+          ),
         ),
       );
       // Le focus du lecteur d'écran va sur le titre, une fois la feuille affichée.
@@ -126,11 +136,12 @@ export function FeuilleModale({
   const styleVoile = useAnimatedStyle(() => ({ opacity: progression.get() }));
   // La feuille part juste sous l'écran : partie de plus loin, elle y entrerait déjà lancée.
   const course = taille.hauteur > 0 ? taille.hauteur + DEBORD_OMBRE : hauteurFenetre;
-  const styleFeuille = useAnimatedStyle(() =>
-    reduit
-      ? { opacity: progression.get() }
-      : { transform: [{ translateY: (1 - progression.get()) * course }] },
-  );
+  const styleFeuille = useAnimatedStyle(() => {
+    const avance = progression.get();
+    if (reduit) return { opacity: avance };
+    // Avant le départ, hors écran quelle que soit la mesure, qui peut encore changer.
+    return { transform: [{ translateY: avance === 0 ? hauteurFenetre : (1 - avance) * course }] };
+  });
 
   return (
     <Modal

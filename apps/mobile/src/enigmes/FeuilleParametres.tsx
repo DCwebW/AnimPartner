@@ -42,8 +42,6 @@ import { VoletAPropos } from './VoletAPropos';
 
 const DUREE_GLISSEMENT_MS = 340;
 const DUREE_FONDU_MS = 160;
-/** Le volet Thème se prépare après l'ouverture de la feuille, une fois qu'elle ne bouge plus. */
-const PREPARATION_THEME_MS = 700;
 /** Part de la hauteur de la fenêtre que prend le volet Thème. */
 const PART_VOLET_THEME = 0.78;
 /** Hauteur du volet « À propos » avant sa mesure. */
@@ -95,7 +93,7 @@ export function FeuilleParametres({
   const [volet, setVolet] = useState<Volet>('parametres');
   const [enTransition, setEnTransition] = useState(false);
   // Le volet Thème dessine le bandeau de chaque thème : monté avec la feuille, il figerait
-  // son ouverture.
+  // son ouverture. Il se prépare une fois qu'elle ne bouge plus.
   const [themeMonte, setThemeMonte] = useState(false);
   const annulerDepart = useRef<() => void>(() => {});
   const [saisie, setSaisie] = useState(prenom ?? '');
@@ -120,7 +118,6 @@ export function FeuilleParametres({
     annulerDepart.current();
     if (!ouvert) return;
     setThemeMonte(false);
-    const preparation = setTimeout(() => setThemeMonte(true), PREPARATION_THEME_MS);
     setVolet('parametres');
     setEnTransition(false);
     progression.set(0);
@@ -129,7 +126,6 @@ export function FeuilleParametres({
     setChoix(idDuMode(mode));
     setConfirmer(false);
     setEchecEffacement(false);
-    return () => clearTimeout(preparation);
     // Seule l'ouverture réinitialise.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ouvert]);
@@ -246,6 +242,7 @@ export function FeuilleParametres({
       ouvert={ouvert}
       onFermer={fermer}
       onFermee={onFermee}
+      onOuverte={() => setThemeMonte(true)}
       libelleVoile="Fermer les paramètres"
       refFocus={titreParametres}
       surRetourAndroid={() => (volet !== 'parametres' ? aller('parametres') : fermer())}
@@ -256,7 +253,6 @@ export function FeuilleParametres({
       >
         <Animated.View
           style={[
-            styles.volet,
             styleParametres,
             // Le volet caché ne se lit pas et ne s'atteint pas au clavier : il quitte l'arbre.
             cacheParametres && !enTransition ? styles.absent : null,
@@ -610,7 +606,8 @@ function VoletParametres({
 
 const styles = StyleSheet.create({
   volets: { overflow: 'hidden' },
-  // Les volets se posent l'un sur l'autre : la hauteur de la feuille suit celle du volet appelé.
+  // Le volet Paramètres, dans le flux, donne sa hauteur à la feuille dès la première mesure ;
+  // les deux autres se posent sur lui. Ensuite, la hauteur de la feuille suit celle du volet appelé.
   volet: { position: 'absolute', top: 0, left: 0, right: 0 },
   absent: { display: 'none' },
   contenuVolet: { gap: 14 },
