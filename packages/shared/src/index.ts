@@ -18,6 +18,7 @@ export {
   dateMardiGras,
   datePaques,
   estCarnaval,
+  estPaques,
   salutationDuMoment,
   themeDuMoment,
 } from './themes/themeDuMoment';
