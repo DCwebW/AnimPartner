@@ -30,6 +30,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { POLICES } from '@/theme/polices';
+import { apresAffichage } from '@/transitions/apresAffichage';
 
 import { BoutonPrincipal, BoutonSecondaire } from './Boutons';
 import { ChoixTheme } from './ChoixTheme';
@@ -41,6 +42,8 @@ import { VoletAPropos } from './VoletAPropos';
 
 const DUREE_GLISSEMENT_MS = 340;
 const DUREE_FONDU_MS = 160;
+/** Le volet Thème se prépare après l'ouverture de la feuille, une fois qu'elle ne bouge plus. */
+const PREPARATION_THEME_MS = 700;
 /** Part de la hauteur de la fenêtre que prend le volet Thème. */
 const PART_VOLET_THEME = 0.78;
 /** Hauteur du volet « À propos » avant sa mesure. */
@@ -91,6 +94,10 @@ export function FeuilleParametres({
   const reduit = useReducedMotion();
   const [volet, setVolet] = useState<Volet>('parametres');
   const [enTransition, setEnTransition] = useState(false);
+  // Le volet Thème dessine le bandeau de chaque thème : monté avec la feuille, il figerait
+  // son ouverture.
+  const [themeMonte, setThemeMonte] = useState(false);
+  const annulerDepart = useRef<() => void>(() => {});
   const [saisie, setSaisie] = useState(prenom ?? '');
   const [choix, setChoix] = useState(() => idDuMode(mode));
   const [confirmer, setConfirmer] = useState(false);
@@ -110,7 +117,10 @@ export function FeuilleParametres({
   // enregistrées (une sélection non appliquée est abandonnée).
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
+    annulerDepart.current();
     if (!ouvert) return;
+    setThemeMonte(false);
+    const preparation = setTimeout(() => setThemeMonte(true), PREPARATION_THEME_MS);
     setVolet('parametres');
     setEnTransition(false);
     progression.set(0);
@@ -119,6 +129,7 @@ export function FeuilleParametres({
     setChoix(idDuMode(mode));
     setConfirmer(false);
     setEchecEffacement(false);
+    return () => clearTimeout(preparation);
     // Seule l'ouverture réinitialise.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ouvert]);
@@ -164,6 +175,7 @@ export function FeuilleParametres({
       enregistrerPrenom();
       // La sélection repart du mode appliqué à chaque ouverture du volet.
       setChoix(idDuMode(mode));
+      setThemeMonte(true);
     }
     if (vers === 'apropos') enregistrerPrenom();
     setVolet(vers);
@@ -178,8 +190,11 @@ export function FeuilleParametres({
     // Un seul volet à la fois s'écarte du volet Paramètres ; l'autre reste à 0. Seul celui qui
     // bouge signale la fin : une animation de 0 à 0 se termine aussitôt.
     const bougeAPropos = vers === 'apropos' || volet === 'apropos';
-    progression.set(minuterie(vers === 'theme' ? 1 : 0, !bougeAPropos));
-    progressionAPropos.set(minuterie(vers === 'apropos' ? 1 : 0, bougeAPropos));
+    annulerDepart.current();
+    annulerDepart.current = apresAffichage(() => {
+      progression.set(minuterie(vers === 'theme' ? 1 : 0, !bougeAPropos));
+      progressionAPropos.set(minuterie(vers === 'apropos' ? 1 : 0, bougeAPropos));
+    });
   };
 
   const appliquer = () => {
@@ -286,16 +301,18 @@ export function FeuilleParametres({
           importantForAccessibility={cacheTheme ? 'no-hide-descendants' : 'auto'}
           pointerEvents={cacheTheme ? 'none' : 'auto'}
         >
-          <ChoixTheme
-            palette={p}
-            titre={titreTheme}
-            mode={mode}
-            choix={choix}
-            hauteur={hauteurTheme}
-            onChoisir={setChoix}
-            onAppliquer={appliquer}
-            onRetour={() => aller('parametres')}
-          />
+          {themeMonte ? (
+            <ChoixTheme
+              palette={p}
+              titre={titreTheme}
+              mode={mode}
+              choix={choix}
+              hauteur={hauteurTheme}
+              onChoisir={setChoix}
+              onAppliquer={appliquer}
+              onRetour={() => aller('parametres')}
+            />
+          ) : null}
         </Animated.View>
 
         <Animated.View

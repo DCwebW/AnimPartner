@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { useRouter } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ReduceMotion, getAnimatedStyle, withDelay, withTiming } from 'react-native-reanimated';
 
@@ -69,9 +70,25 @@ describe('passage de l’accueil aux énigmes', () => {
     }
   });
 
+  it("les boutons s'effacent avant le changement d'écran, ouvert une seule fois", async () => {
+    jest.mocked(useRouter().push).mockClear();
+    await ecrirePrenom('Camille');
+    await ouvrirAccueil();
+    await avancer(1000);
+    const bouton = screen.getByRole('button', { name: 'Énigmes, devine qui je suis' });
+    await fireEvent.press(bouton);
+    await fireEvent.press(bouton);
+    await avancer(100);
+    expect(useRouter().push).not.toHaveBeenCalled();
+    expect(styleDe('sortie-boutons').opacity).toBeLessThan(1);
+    await avancer(200);
+    expect(useRouter().push).toHaveBeenCalledTimes(1);
+    expect(styleDe('sortie-boutons').opacity).toBe(0);
+  });
+
   it("l'étiquette puis les boutons montent à leur place en devenant opaques", async () => {
     await ouvrirEnigmes();
-    await avancer(200);
+    await avancer(300);
     const etiquette = styleDe('entree-etiquette');
     const actions = styleDe('entree-actions');
     expect(etiquette.opacity).toBeGreaterThan(0);
@@ -112,5 +129,29 @@ describe('passage du prénom à l’accueil', () => {
     expect(styleDe('entree-accueil').opacity).toBeLessThan(1);
     await avancer(1000);
     expect(styleDe('entree-accueil').opacity).toBe(1);
+  });
+});
+
+describe('ouverture des paramètres', () => {
+  it('le volet Thème et ses bandeaux attendent que la feuille soit ouverte', async () => {
+    const theme = () => screen.queryByText('Appliquer', { includeHiddenElements: true });
+    await ouvrirEnigmes();
+    await avancer(1000);
+    await fireEvent.press(screen.getByRole('button', { name: 'Paramètres' }));
+    await avancer(500);
+    expect(screen.getByRole('header', { name: 'Paramètres' })).toBeOnTheScreen();
+    expect(theme()).toBeNull();
+    await avancer(500);
+    expect(theme()).not.toBeNull();
+  });
+
+  it('touché plus tôt, « Changer de thème » ouvre quand même le volet', async () => {
+    await ouvrirEnigmes();
+    await avancer(1000);
+    await fireEvent.press(screen.getByRole('button', { name: 'Paramètres' }));
+    await avancer(400);
+    await fireEvent.press(screen.getByRole('button', { name: /^Changer de thème/ }));
+    await avancer(1000);
+    expect(screen.getByRole('header', { name: 'Thème' })).toBeOnTheScreen();
   });
 });

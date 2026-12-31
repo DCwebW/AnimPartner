@@ -23,10 +23,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg';
 
 import { useIdSvg } from '@/svg/useIdSvg';
+import { apresAffichage } from '@/transitions/apresAffichage';
 
 /** Voile derrière la feuille : la seule couleur fixe, pour ne pas ajouter de clé de palette. */
 const VOILE = 'rgba(20, 18, 28, 0.5)';
-const DUREE_MS = 260;
+const DUREE_MS = 320;
+/** L'ombre dépasse au-dessus de la feuille : elle part elle aussi de sous l'écran. */
+const DEBORD_OMBRE = 40;
 const DUREE_FONDU_MS = 160;
 
 type Props = {
@@ -81,19 +84,28 @@ export function FeuilleModale({
   useEffect(() => {
     ouvertRef.current = ouvert;
     if (ouvert) {
-      setMonte(true);
-      progression.set(
-        withTiming(1, {
-          duration: reduit ? DUREE_FONDU_MS : DUREE_MS,
-          easing: Easing.out(Easing.cubic),
-        }),
+      if (!monte) {
+        // L'effet repasse une fois la feuille montée, et la fait alors monter à l'écran.
+        setMonte(true);
+        return;
+      }
+      const annuler = apresAffichage(() =>
+        progression.set(
+          withTiming(1, {
+            duration: reduit ? DUREE_FONDU_MS : DUREE_MS,
+            easing: Easing.out(Easing.cubic),
+          }),
+        ),
       );
       // Le focus du lecteur d'écran va sur le titre, une fois la feuille affichée.
       const minuteur = setTimeout(() => {
         const noeud = refFocus?.current ? findNodeHandle(refFocus.current as never) : null;
         if (noeud) AccessibilityInfo.setAccessibilityFocus(noeud);
-      }, 300);
-      return () => clearTimeout(minuteur);
+      }, 400);
+      return () => {
+        annuler();
+        clearTimeout(minuteur);
+      };
     }
     // Rien à fermer tant que la feuille n'a jamais été ouverte.
     if (!monte) return;
@@ -106,16 +118,18 @@ export function FeuilleModale({
         },
       ),
     );
-    // Seule l'ouverture ou la fermeture relance l'animation.
+    // Seuls l'ouverture, le montage et la fermeture relancent l'animation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ouvert]);
+  }, [ouvert, monte]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   const styleVoile = useAnimatedStyle(() => ({ opacity: progression.get() }));
+  // La feuille part juste sous l'écran : partie de plus loin, elle y entrerait déjà lancée.
+  const course = taille.hauteur > 0 ? taille.hauteur + DEBORD_OMBRE : hauteurFenetre;
   const styleFeuille = useAnimatedStyle(() =>
     reduit
       ? { opacity: progression.get() }
-      : { transform: [{ translateY: (1 - progression.get()) * hauteurFenetre }] },
+      : { transform: [{ translateY: (1 - progression.get()) * course }] },
   );
 
   return (

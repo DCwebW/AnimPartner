@@ -9,8 +9,10 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 
+import { apresAffichage } from './apresAffichage';
+
 /** Durée de l'entrée d'un contenu dans l'écran. */
-export const DUREE_ENTREE_MS = 360;
+export const DUREE_ENTREE_MS = 420;
 /** Fondu seul, quand le système demande de réduire les animations. */
 export const DUREE_ENTREE_REDUITE_MS = 160;
 
@@ -30,16 +32,18 @@ export function useEntree({ delaiMs = 0, montee = 0 }: Options = {}) {
   const progres = useSharedValue(0);
 
   useEffect(() => {
-    progres.set(
-      withDelay(
-        reduit ? 0 : delaiMs,
-        withTiming(1, {
-          duration: reduit ? DUREE_ENTREE_REDUITE_MS : DUREE_ENTREE_MS,
-          easing: Easing.out(Easing.cubic),
-          // La réduction est traitée ici : sans `Never`, le fondu serait sauté.
-          reduceMotion: ReduceMotion.Never,
-        }),
-        ReduceMotion.Never,
+    return apresAffichage(() =>
+      progres.set(
+        withDelay(
+          reduit ? 0 : delaiMs,
+          withTiming(1, {
+            duration: reduit ? DUREE_ENTREE_REDUITE_MS : DUREE_ENTREE_MS,
+            easing: Easing.out(Easing.cubic),
+            // La réduction est traitée ici : sans `Never`, le fondu serait sauté.
+            reduceMotion: ReduceMotion.Never,
+          }),
+          ReduceMotion.Never,
+        ),
       ),
     );
     // Au montage seulement : l'entrée ne se rejoue pas.

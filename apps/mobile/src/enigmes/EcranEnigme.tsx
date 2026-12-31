@@ -54,8 +54,9 @@ const ECHELLE_ETIQUETTE = 1.1;
 
 /** À l'ouverture de l'écran, l'étiquette et les boutons montent de cette hauteur. */
 const MONTEE = 24;
-/** Les boutons suivent l'étiquette. */
-const RETARD_ACTIONS_MS = 90;
+/** L'étiquette attend la fin du fondu entre les écrans ; les boutons la suivent. */
+const RETARD_ETIQUETTE_MS = 80;
+const RETARD_ACTIONS_MS = 180;
 
 /** Une étiquette du carrousel : la courante, ou celle qui sort pendant un glissement. */
 type Carte = {
@@ -195,7 +196,7 @@ export function EcranEnigme({
   const [parametresOuverts, setParametresOuverts] = useState(false);
   const entonnoir = useRef<ComponentRef<typeof View>>(null);
   const engrenage = useRef<ComponentRef<typeof View>>(null);
-  const entreeEtiquette = useEntree({ montee: MONTEE });
+  const entreeEtiquette = useEntree({ montee: MONTEE, delaiMs: RETARD_ETIQUETTE_MS });
   const entreeActions = useEntree({ montee: MONTEE, delaiMs: RETARD_ACTIONS_MS });
   const [zone, setZone] = useState({ largeur: 0, hauteur: 0 });
 
